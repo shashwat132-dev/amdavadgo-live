@@ -352,9 +352,22 @@ body.sheet-open{overflow:hidden}
   width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
   border-radius:12px;padding:11px 13px;margin-bottom:7px;font-weight:650}
 .st-result .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.st-jump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
-.st-jump a{border:1px solid var(--line);background:var(--card);color:var(--navy-ink);
-  border-radius:999px;padding:8px 14px;font-size:.92rem;text-decoration:none}
+/* Six selections in one boxed line: a single segmented control,
+   never wrapping to a second row (the eBus label is shortened to
+   fit; its section heading still says Gandhinagar eBus in full). */
+.st-jump{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:4px;margin:0 0 18px}
+.st-jump button{border:0;background:transparent;color:var(--navy-ink);
+  border-radius:10px;padding:9px 1px;min-width:0;min-height:2.6rem;
+  font-size:clamp(.68rem,3vw,.92rem);font-weight:650;white-space:nowrap;
+  letter-spacing:-.02em}
+.st-jump button[aria-pressed="true"]{background:var(--navy-ink);
+  border-color:var(--navy-ink);color:#fff}
+@media (prefers-color-scheme:dark){
+  .st-jump button[aria-pressed="true"]{background:var(--blue-soft);
+    border-color:var(--blue-soft);color:var(--navy-ink)}
+}
 .st-section{margin:0 0 26px;scroll-margin-top:14px}
 .st-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
 .st-head h2{margin:0;font-size:1.3rem;letter-spacing:-.01em;color:var(--navy-ink)}
@@ -393,13 +406,86 @@ ol.line-stops li{position:relative}
 .line-stop .stop-name{flex:1;min-width:0}
 .line-stop .stop-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .line-stop:active{background:var(--blue-soft);border-radius:10px}
-.route-list{padding:4px 16px}
-.route-list .route-row{align-items:flex-start}
+/* Route lists (BRTS + eBus): a small fixed-width route badge in its
+   own column, endpoints beside it, via/frequency muted underneath.
+   The badge must not grow — the generic .route-row span{flex:1}
+   rule above once stretched it into a half-row green slab. */
+.route-list{padding:2px 14px}
+.route-list .route-row{display:grid;grid-template-columns:64px minmax(0,1fr);
+  gap:12px;align-items:start;padding:11px 0}
 .route-num{flex:none;min-width:44px;text-align:center;background:var(--teal);
   color:#fff;font-weight:800;font-size:.92rem;padding:4px 8px;border-radius:8px}
+.route-list .route-num{width:64px;min-width:0;padding:5px 4px;margin-top:1px;
+  font-size:.84rem;line-height:1.25;white-space:nowrap}
 .route-num.ebus-num{background:var(--green)}
+.route-num.amts-num{background:#8a5a12}
 .route-num.air-num{background:var(--navy-ink)}
+/* AMTS is search-first, never a full route/stop dump: one box finds a
+   stop or a route, results are capped, and long stop lists stay folded
+   inside the chosen route. */
+.amts-search{padding:14px}
+.amts-search label{display:block;font-size:.8rem;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.amts-search input{width:100%;padding:13px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--bg);min-height:3rem;font-size:16px;color:var(--ink)}
+.amts-search input:focus{outline:none;border-color:#8a5a12;
+  box-shadow:0 0 0 3px var(--amber-soft)}
+.amts-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.amts-actions .btn{flex:1 1 140px;padding:10px 8px;line-height:1.25}
+.amts-status{color:var(--mut);font-size:.9rem;line-height:1.5;margin:10px 0 0}
+.amts-results{margin-top:12px}
+.amts-results:empty{display:none}
+.amts-detail{margin-top:12px}
+.amts-detail:empty{display:none}
+.amts-detail .card{margin-bottom:10px}
+.amts-variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
+  gap:8px;margin-top:10px}
+.amts-variant-grid button{border:1px solid var(--line);background:var(--bg);
+  border-radius:12px;padding:11px 8px;font-weight:800;color:#8a5a12;min-width:0}
+@media (prefers-color-scheme:dark){.amts-variant-grid button{color:var(--amber)}}
+.amts-dep{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;
+  align-items:start;width:100%;text-align:left;border:0;
+  border-top:1px solid var(--line);background:none;padding:11px 0}
+.amts-dep:first-of-type{border-top:0}
+.amts-dep .route-num{width:64px;min-width:0;padding:5px 4px;margin-top:1px;
+  font-size:.84rem;line-height:1.25;white-space:nowrap}
+.amts-route-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.amts-route-head h3{margin:0;font-size:1.08rem;flex:1;min-width:180px}
+.amts-stop-time{color:var(--mut);font-size:.85rem;font-weight:700;white-space:nowrap}
+.amts-more{border:1px dashed var(--line);background:none;width:100%;
+  border-radius:12px;padding:11px 13px;margin-top:8px;font-weight:700;
+  color:var(--navy);text-align:left}
+.amts-stops-fold{border-top:1px solid var(--line);margin-top:12px}
+.amts-stops-fold summary{list-style:none;cursor:pointer;padding:12px 0 4px;
+  font-weight:750;color:var(--navy-ink)}
+.amts-stops-fold summary::-webkit-details-marker{display:none}
+.amts-stops-fold .line-body{padding:2px 0 8px;border-top:0}
+.amts-live-line{margin-top:10px}
+/* Selectable bus routes: the row is a summary; expanding it shows
+   direction choices and that direction's stops in order. Only one
+   route per list stays open (JS accordion), so it never becomes a wall. */
+details.route-item{border-bottom:1px solid var(--line)}
+details.route-item:last-child{border-bottom:0}
+.route-list summary.route-row{grid-template-columns:64px minmax(0,1fr) 26px;
+  cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.route-list summary.route-row::-webkit-details-marker{display:none}
+.route-list summary.route-row .chev{margin-top:2px}
+.route-expand{padding:2px 0 14px}
+.route-dir-row{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+.route-dir-row button{border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:8px 12px;font-weight:700;font-size:.88rem;
+  color:var(--navy-ink);min-height:2.5rem}
+.route-dir-row button[aria-pressed="true"]{background:var(--navy-ink);
+  border-color:var(--navy-ink);color:#fff}
+@media (prefers-color-scheme:dark){
+  .route-dir-row button[aria-pressed="true"]{background:var(--blue-soft);
+    border-color:var(--blue-soft);color:var(--navy-ink)}
+}
+.route-expand .line-body{padding:2px 0 4px;border-top:0}
 .route-row .route-text{flex:1;min-width:0;line-height:1.45}
+.route-main{display:block;font-weight:650;line-height:1.35}
+.route-meta{display:block;color:var(--mut);font-size:.86rem;
+  line-height:1.4;margin-top:2px}
 .fold-body{padding:2px 16px 14px;border-top:1px solid var(--line)}
 .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 @media (max-width:560px){.st-grid{grid-template-columns:1fr 1fr;gap:0 8px}}
@@ -430,7 +516,7 @@ details.fold .fold-title .ls-main{flex:1}
 <body>
 <div class="wrap">
   <h1>Amdavad<span class="plus">Go</span></h1>
-  <p class="sub">Metro · Janmarg BRTS · Gandhinagar eBus · GSRTC Pathikashram corridor — Ahmedabad &amp; Gandhinagar only.</p>
+  <p class="sub">Metro · Janmarg BRTS · AMTS (optional, unreliable) · Gandhinagar eBus · GSRTC Pathikashram corridor — Ahmedabad &amp; Gandhinagar only.</p>
   <span class="live-pill" id="livePillWrap"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
   <p class="live-updated" id="liveUpdated" role="status" aria-live="polite"></p>
 
@@ -526,11 +612,15 @@ details.fold .fold-title .ls-main{flex:1}
       <div class="st-results" id="stationSearchResults" role="status" aria-live="polite"></div>
     </div>
     <div id="stationDetail"></div>
-    <nav class="st-jump" aria-label="Station sections">
-      <a href="#st-metro">Metro</a><a href="#st-brts">BRTS</a>
-      <a href="#st-airport">Airport</a><a href="#st-ebus">Gandhinagar eBus</a>
-      <a href="#st-gsrtc">GSRTC</a>
-    </nav>
+    <div class="st-jump" role="group" aria-label="Show station section">
+      <button type="button" data-st-section="st-metro" aria-pressed="true">Metro</button>
+      <button type="button" data-st-section="st-brts" aria-pressed="false">BRTS</button>
+      <button type="button" data-st-section="st-amts" aria-pressed="false">AMTS</button>
+      <button type="button" data-st-section="st-airport" aria-pressed="false">Airport</button>
+      <button type="button" data-st-section="st-ebus" aria-pressed="false"
+        aria-label="Gandhinagar eBus" title="Gandhinagar eBus">eBus</button>
+      <button type="button" data-st-section="st-gsrtc" aria-pressed="false">GSRTC</button>
+    </div>
 
     <section class="st-section" id="st-metro">
       <div class="st-head"><h2>Metro</h2>
@@ -540,10 +630,14 @@ details.fold .fold-title .ls-main{flex:1}
       <div id="metroLines"></div>
     </section>
 
-    <section class="st-section" id="st-brts">
+    <section class="st-section hidden" id="st-brts">
       <div class="st-head"><h2>Janmarg BRTS</h2>
-        <span class="st-sum">Ahmedabad bus routes</span></div>
+        <span class="st-sum">Ahmedabad bus routes · tap a route for its stops</span></div>
       <div class="card route-list" id="brtsRoutes" style="padding-top:6px;padding-bottom:6px"></div>
+      <p class="st-note">Route numbers and main termini checked 24 Dec 2026 against
+        AJL's current variant timetable. Suffixes such as U/D/E/S are direction or
+        short-working variants of the same number — the destination board wins.
+        <a href="https://amdavadone.in/brts/time-table" target="_blank" rel="noopener">AJL timetable ↗</a></p>
       <details class="fold">
         <summary><span class="fold-title"><span class="ls-main">All BRTS stations
           <span class="note" id="brtsCount"></span></span><span class="chev">›</span></span></summary>
@@ -555,7 +649,56 @@ details.fold .fold-title .ls-main{flex:1}
       </details>
     </section>
 
-    <section class="st-section" id="st-airport">
+    <section class="st-section hidden" id="st-amts">
+      <div class="st-head"><h2>AMTS</h2>
+        <span class="st-sum">Ahmedabad city buses · unreliable</span></div>
+      <p class="st-intro">Search one stop or route at a time — AMTS has far too many
+        buses and stops to list here without turning this page into a mess.
+        Timetable and GPS are unreliable, so check the bus board before boarding.</p>
+      <div class="card amts-search">
+        <label for="amtsSearch">Find an AMTS stop or route</label>
+        <input id="amtsSearch" placeholder="e.g. Lal Darwaja or 66/3"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          enterkeyhint="search">
+        <div class="amts-actions">
+          <button type="button" class="btn" id="amtsLiveBtn">Live AMTS buses</button>
+          <button type="button" class="btn" id="amtsPlanToggle" aria-pressed="false">Include AMTS in planner</button>
+        </div>
+        <p class="amts-status" id="amtsLiveStatus" role="status" aria-live="polite">Checking live AMTS buses…</p>
+        <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type at least 2 characters. A stop shows its next-hour AMTS departures; a route number shows its variants, first/last bus and stops.</p>
+        <div class="amts-results" id="amtsResults"></div>
+        <div class="amts-detail" id="amtsDetail"></div>
+      </div>
+      <details class="fold">
+        <summary><span class="fold-title"><span class="ls-main">Major AMTS hubs
+          <span class="note">tap one for departures</span></span><span class="chev">›</span></span></summary>
+        <div class="fold-body">
+          <div class="st-grid" id="amtsHubs">
+            <button type="button" data-amts-stop="Lal Darwaja"><span>Lal Darwaja</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Kalupur Terminus"><span>Kalupur Terminus</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Maninagar"><span>Maninagar</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Income Tax Office"><span>Income Tax Office</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Vasna"><span>Vasna</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Naroda Gam"><span>Naroda Gam</span><span class="chev">›</span></button>
+          </div>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><span class="fold-title"><span class="ls-main">How AMTS is kept separate</span>
+          <span class="chev">›</span></span></summary>
+        <div class="fold-body">
+          <p style="margin:12px 0 0;line-height:1.6">AMTS stays out of travel plans unless
+            you switch it on, and live AMTS buses stay behind the “AMTS only (unreliable)”
+            filter on the Live tab — the default BRTS + eBus view is not flooded with them.</p>
+          <p style="margin:10px 0 0;line-height:1.6">Departures here are the weekday timetable
+            for the next hour; Sundays and holidays may run fewer buses. Route codes such as
+            <b>66/3-D</b> are the feed's direction/variant codes — the part before the hyphen
+            is the number to look for on the bus, and the destination matters as much as the number.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="st-section hidden" id="st-airport">
       <div class="st-head"><h2>Airport BRTS</h2>
         <span class="st-sum">Terminal 1, Hansol · fare ₹50</span></div>
       <div id="airportInfo">
@@ -600,13 +743,15 @@ details.fold .fold-title .ls-main{flex:1}
       </div>
     </section>
 
-    <section class="st-section" id="st-ebus">
+    <section class="st-section hidden" id="st-ebus">
       <div class="st-head"><h2>Gandhinagar eBus</h2>
-        <span class="st-sum">PM eBus Sewa · GGTSL</span></div>
+        <span class="st-sum">PM eBus Sewa · GGTSL · tap a route for its stops</span></div>
       <p class="st-intro">40 AC electric buses (100 sanctioned) on 18 routes connecting
         Sargasan, Pathikashram, Secretariat, Gandhinagar Railway Station, Mahatma Mandir,
         GIFT City, Chiloda, Dahegam, Kadi, Kalol, Chandkheda, IIT Gandhinagar, Mansa
-        and nearby towns. Every route below runs both ways and works in the planner.</p>
+        and nearby towns. Every route below runs both ways and works in the planner.
+        Five Pathikashram corridors have no confirmed route number in the open feed,
+        so they show “—” instead of a made-up number — check the destination board.</p>
       <div class="card route-list" id="ebusRoutes" style="padding-top:6px;padding-bottom:6px"></div>
       <div class="air-card">
         <h3>Fares by distance</h3>
@@ -615,16 +760,26 @@ details.fold .fold-title .ls-main{flex:1}
           <span>₹20 · 8–14 km</span><span>₹25 · 14–20 km</span><span>₹30 · over 20 km</span>
         </div>
         <p class="via">UPI/QR accepted; under-5s free. GTS-coded routes end mostly
-          5:10–8:20 pm; the uncoded Pathikashram corridors run approx 6:00 am–9:45 pm.
-          The planner enforces first/last eBus at your boarding stop.</p>
+          5:10–8:20 pm. For the five unnumbered Pathikashram corridors the open feed
+          only carries afternoon/evening trips, so their “every ~” figure is a feed
+          average, not a promise all day; the planner still enforces an approx
+          6:00 am–9:45 pm boarding window at your stop.</p>
       </div>
       <details class="fold">
         <summary><span class="fold-title"><span class="ls-main">Notes, gaps &amp; official links</span>
           <span class="chev">›</span></span></summary>
         <div class="fold-body">
-          <p style="margin:12px 0 0;line-height:1.6">Uncoded corridors have full stop lists from
-            the open timetable feed; GTS-coded routes are transcribed from the published GGTSL
-            timetable with via-point stops only, so their times are approximate.</p>
+          <p style="margin:12px 0 0;line-height:1.6">Bus numbers checked 24 Dec 2026:
+            the GTS-coded routes below keep their published GGTSL codes. The five
+            Pathikashram corridors (Chandkheda, Chiloda, Kalol via Dhamasana, Pethapur,
+            Unava) have no short route number in the open timetable feed — only long
+            names such as “Pathikashram To Chandkheda”. Older Gandhinagar city-bus
+            listings and the GMC schedule page give conflicting numbers for these
+            corridors, so none is shown as current; use the destination board.
+            Their full stop lists come from the open feed, but that feed carries only
+            afternoon/evening trips for them, so morning frequency is not verified here.
+            GTS-coded routes are transcribed from the published GGTSL timetable with
+            via-point stops only, so their times are approximate.</p>
           <p style="margin:10px 0 0;line-height:1.6">Still missing: GTS-14 (2 peak trips),
             GTS-02/09/13/16 and Mansa/Sonipur/Kotha (no published endpoints or times found),
             and any Oct 2026 revision changes — GGTSL intermediate stops are not published
@@ -643,14 +798,15 @@ details.fold .fold-title .ls-main{flex:1}
       </details>
     </section>
 
-    <section class="st-section" id="st-gsrtc">
+    <section class="st-section hidden" id="st-gsrtc">
       <div class="st-head"><h2>GSRTC</h2>
         <span class="st-sum">Pathikashram ↔ Ahmedabad</span></div>
       <div id="gsrtcInfo">
         <p class="st-intro">A busy twin-city corridor from
           <b>Pathikashram (Sector 11, Gandhinagar)</b> — many of the 184 listed
           Gandhinagar → Ahmedabad departures are through intercity buses, not only
-          Pathikashram shuttles.</p>
+          Pathikashram shuttles. There is no single GSRTC route number for this
+          corridor, so none is shown; check the destination board.</p>
         <div class="fact-grid">
           <div class="fact"><b>Every ~15–20 min</b><span>daytime, all services counted together</span></div>
           <div class="fact"><b>50–70 min ride</b><span>Ranip quicker, ~40–45 min</span></div>
@@ -713,7 +869,7 @@ details.fold .fold-title .ls-main{flex:1}
 
   <footer>
     Live bus data: Janmarg BRTS (AJL), AMTS &amp; GGTSL, via <a href="https://reclaim.city" target="_blank" rel="noopener">reclaim.city</a>.
-    BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
+    AMTS/BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Independent prototype, not affiliated with AMC/AJL/GMRC/GGTSL.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
     Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate; BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Walk distances on the result cards are straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (Mappls walking routing first, OpenStreetMap pedestrian routing — © OpenStreetMap contributors — as fallback) and shows that route's true distance, time and turn-by-turn directions — allow that longer figure, not the card's. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
@@ -791,21 +947,30 @@ var BRTS_STATIONS=[
  ["Camp Hanuman",23.06650,72.60056],["Civil Hospital Corner",23.05053,72.60095],
  ["Gayatri Mandir",23.06199,72.59532],["Karnamukteshwar Mahadev",23.01912,72.59894]
 ];
+/* Main termini checked 24 Dec 2026 against AJL's variant timetable
+   (amdavadone.in/brts/time-table); short workings keep their own
+   destinations in the planner sequences below. */
 var BRTS_ROUTES=[
- ["1","Ghuma Gam ↔ Maninagar (via Anjali)"],["2","Bhadaj Circle ↔ Odhav Ring Road (via Delhi Darwaja)"],
- ["3","RTO ↔ Maninagar (via Anjali)"],["4","LD Engg. College ↔ Amba Township, Trimandir"],
- ["5","Vasna ↔ Dahegam Circle (via Narol, Naroda)"],["6","Narol ↔ Naroda Gam"],
- ["7","DCIS Circle ↔ Narol (via Kalupur)"],["8","Naroda Gam ↔ Bhadaj Circle"],
- ["9","Vasantnagar Township, Gota ↔ Maninagar (via LD, Geeta Mandir)"],
- ["11","LD Engg. College ↔ Odhav Ring Road"],["12","RTO ↔ CTM Cross Roads"],
- ["14","Sarkhej Sanand Cross Road ↔ Naroda (via Anjali, Kalupur)"],
- ["15","ISKCON Cross Road ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Sola, Bhavsar Hostel, Camp Hanuman; some buses end at RTO) · airport buses 06:00–22:45, every ~30 min, ₹50"],
- ["16","Nehrunagar ↔ Sarkhej Sanand Cross Road"],
- ["17","Nehrunagar ↔ South Bopal"],
- ["18","Maninagar ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Geeta Mandir, Kalupur, Camp Hanuman) · 06:03–22:45 from Maninagar, every ~10–15 min at peak"],
- ["18S","Pragatinagar → Airport via RTO Circle (limited trips, last ~14:47)"],
- ["18E","Airport → Shastrinagar via RTO Circle (limited trips, from ~11:48)"],
- ["101","RTO circular, clockwise (via Kalupur, Geeta Mandir, Anjali)"],["201","RTO circular, anticlockwise (via Anjali, Geeta Mandir, Kalupur) · 07:05–21:00, every ~16 min"]
+ ["1","Ghuma Gam ↔ Maninagar (via Anjali)"],
+ ["2","ISKCON Cross Road ↔ SP Ring Road Approach, Odhav (via LD Engg. College, Astodiya)"],
+ ["3","RTO Circle ↔ Maninagar (via Anjali)"],
+ ["4","LD Engg. College ↔ Amba Township, Trimandir (some buses end at DCIS Circle)"],
+ ["5","Vasna ↔ Hanspura Ring Road (via Narol, Naroda Gam)"],
+ ["6","Narol ↔ Naroda S.T. Workshop"],
+ ["7","Sarangpur Darwaja ↔ Narol (separate DCIS Circle ↔ Sarkari Litho Press Cabin workings)"],
+ ["8","Bhadaj Circle ↔ Naroda Gam / Hanspura Ring Road (check destination board)"],
+ ["9","Gota Vasantnagar Township ↔ Maninagar (via LD Engg. College, Geeta Mandir)"],
+ ["11","LD Engg. College ↔ SP Ring Road Approach, Odhav"],
+ ["12","RTO Circle ↔ Rabari Colony (via CTM Cross Road; some workings to Rameshwar Park / Odhav Talav)"],
+ ["14","Sanand Circle ↔ Sarangpur Darwaja / SP Ring Road Approach (via Anjali, Geeta Mandir; check destination board)"],
+ ["15","ISKCON Cross Road ↔ RTO Circle (some buses continue to Airport Terminal 1, Hansol via Camp Hanuman · airport buses 06:00–22:45, every ~30 min, ₹50)"],
+ ["16","Sanand Circle ↔ Nehrunagar (via ISKCON Cross Road)"],
+ ["17","South Bopal ↔ Nehrunagar"],
+ ["18","Maninagar ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Geeta Mandir, Kalupur, Camp Hanuman · 06:03–22:45 from Maninagar, every ~10–15 min at peak)"],
+ ["18S","Pragatinagar → Airport Terminal 1 (limited airport trips via RTO Circle, last ~14:47)"],
+ ["18E","Airport Terminal 1 → Shastrinagar (limited airport trips via RTO Circle, from ~11:48)"],
+ ["101","RTO circular, clockwise (via Kalupur, Geeta Mandir, Anjali)"],
+ ["201","RTO circular, anticlockwise (via Anjali, Geeta Mandir, Kalupur · 07:05–21:00, every ~16 min)"]
 ];
 /* Janmarg BRTS route stop sequences (reclaim.city timetable, fetched
    20 Dec 2026): id, towards, trips/day, stops [name,lat,lon,min]. */
@@ -1426,10 +1591,16 @@ $("swapBtn").addEventListener("click",function(){
   if(pb)setPoint("from",pb);else $("fromPoint").classList.add("hidden");
   if(pa)setPoint("to",pa);else $("toPoint").classList.add("hidden");
 });
+function paintAmtsToggles(){
+  var plan=$("amtsToggle"),stations=$("amtsPlanToggle");
+  if(plan){plan.setAttribute("aria-pressed",includeAmts?"true":"false");
+    plan.textContent=includeAmts?"AMTS included (unreliable) ✓":"Include AMTS (unreliable)";}
+  if(stations){stations.setAttribute("aria-pressed",includeAmts?"true":"false");
+    stations.textContent=includeAmts?"AMTS in planner ✓"
+      :"Include AMTS in planner";}
+}
 $("amtsToggle").addEventListener("click",function(){
-  includeAmts=!includeAmts;
-  this.setAttribute("aria-pressed",includeAmts?"true":"false");
-  this.textContent=includeAmts?"AMTS included (unreliable) ✓":"Include AMTS (unreliable)";
+  includeAmts=!includeAmts;paintAmtsToggles();
 });
 function fmtDist(d){return d<1000?Math.round(d)+" m":(d/1000).toFixed(1)+" km"}
 /* Rank every station by its closest pin (metro pin and BRTS pin scored
@@ -1772,6 +1943,11 @@ function fetchLive(){
     if(liveOk.amts)trackStopped(liveAmts,"amts");
     if(liveOk.ebus)trackStopped(liveEbus,"ebus");
     $("livePill").textContent=livePillText(st,liveAt);
+    var amtsLiveStatus=$("amtsLiveStatus");
+    if(amtsLiveStatus)amtsLiveStatus.textContent=!liveOk.amts
+      ?"Live AMTS positions are unreachable right now — retrying every 15 seconds."
+      :liveAmts.length+" AMTS bus"+(liveAmts.length===1?"":"es")+
+        " live in the feed right now (unreliable). Live AMTS stays behind its own filter.";
     var anyMoving=liveBrts.concat(liveEbus)
       .some(function(b){return Number(b.spd)>0});
     $("livePillWrap").classList.toggle("ended",!anyMoving);
@@ -2732,7 +2908,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       if(dataNote)dataNotes++;
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
         '<span class="pill walk">Walk</span><div>'+
-        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.alight)+'</b></p>'+
+        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.light)+'</b></p>'+
         '<p class="small">~'+Math.max(1,Math.round(l.mins))+' min · arrive ~'+arriveAt+
         (l.dist>2000?' · long walk — consider an auto/rickshaw for this stretch':
          l.dist>=800?' · long walk stretch':'')+'</p>'+dataNote+'</div></div>';
@@ -4686,6 +4862,24 @@ $("followBackLeg").addEventListener("click",function(){
   if(followState)backLeg(followState);
 });
 /* ---------- stations tab ---------- */
+/* The six selections in the boxed line are a single choice: only
+   the selected section is shown (Metro by default), the rest hidden. */
+function selectStationSection(id){
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-st-section]"),function(b){
+      var on=b.getAttribute("data-st-section")===id;
+      b.setAttribute("aria-pressed",on?"true":"false");
+      $(b.getAttribute("data-st-section")).classList.toggle("hidden",!on);
+    });
+}
+Array.prototype.forEach.call(
+  document.querySelectorAll("[data-st-section]"),function(b){
+    b.addEventListener("click",function(){
+      selectStationSection(b.getAttribute("data-st-section"));
+    });
+  });
+if(/^#st-(metro|brts|amts|airport|ebus|gsrtc)$/.test(location.hash))
+  selectStationSection(location.hash.slice(1));
 function stationTags(name,skipLine){
   var st=STATIONS[norm(name)];if(!st)return "";
   var tags=[];
@@ -4713,41 +4907,406 @@ $("metroLines").innerHTML=METRO_LINES.map(function(L){
         '<span class="stop-tags">'+stationTags(s[0],L.name)+"</span></button></li>"}).join("")+
     "</ol></div></details>";
 }).join("");
+/* Selectable bus routes: tapping a BRTS/eBus row expands it in place
+   with direction choices and that direction's stops in order (tap a
+   stop for its station card). One route per list stays open. */
+function routeDirLabel(seq){
+  var origin=seq.stops.length?seq.stops[0][0]:"";
+  if(origin===seq.towards)
+    return (seq.code||seq.id)+" circular via "+(seq.stops[1]?seq.stops[1][0]:"");
+  if(seq.code||/^[0-9]/.test(seq.id))
+    return (seq.code||seq.id)+" · "+origin+" → "+seq.towards;
+  return origin+" → "+seq.towards;
+}
+function routeExpandHtml(seqs,color,note){
+  if(!seqs.length)return "";
+  var html='<div class="route-expand">';
+  if(seqs.length>1){
+    html+='<div class="route-dir-row" role="group" aria-label="Choose direction">'+
+      seqs.map(function(seq,i){
+        var origin=seq.stops.length?seq.stops[0][0]:"";
+        var label=origin===seq.towards
+          ?(seq.code||seq.id)+" circular via "+(seq.stops[1]?seq.stops[1][0]:"")
+          :seq.code?seq.code+" → "+seq.towards
+          :/^[0-9]/.test(seq.id)?seq.id+" → "+seq.towards
+          :origin+" → "+seq.towards;
+        return '<button type="button" data-route-dir="'+i+'" aria-pressed="'+
+          (i===0?"true":"false")+'">'+esc(label)+"</button>";
+      }).join("")+"</div>";
+  }
+  html+=seqs.map(function(seq,i){
+    return '<div class="route-dir-panel'+(i===0?"":" hidden")+'" data-route-panel="'+i+'">'+
+      '<p class="note" style="margin:2px 0 6px">'+esc(routeDirLabel(seq))+" · "+
+      seq.stops.length+" stops · tap a stop for its station card</p>"+
+      '<div class="line-body" style="--rail-color:'+color+'"><ol class="line-stops">'+
+      seq.stops.map(function(s,j){
+        var term=j===0||j===seq.stops.length-1;
+        return '<li><button type="button" class="line-stop'+(term?" terminus":"")+
+          '" data-station="'+esc(s[0])+'"><span class="stop-ring"></span>'+
+          '<span class="stop-name">'+esc(s[0])+"</span>"+
+          '<span class="amts-stop-time">+'+esc(s[3])+" min</span></button></li>";
+      }).join("")+"</ol></div></div>";
+  }).join("");
+  if(note)html+='<p class="note" style="margin:8px 0 0">'+esc(note)+"</p>";
+  return html+"</div>";
+}
+function routeItemHtml(badge,badgeClass,main,meta,seqs,color,note,title){
+  return '<details class="route-item"><summary class="route-row" '+
+    'aria-label="Show stops for '+esc(main)+'">'+
+    '<span class="route-num '+badgeClass+'"'+(title?' title="'+esc(title)+'"':"")+">"+
+    esc(badge)+'</span><span class="route-text"><span class="route-main">'+
+    esc(main)+"</span>"+
+    (meta?'<span class="route-meta">'+esc(meta)+"</span>":"")+
+    '</span><span class="chev" aria-hidden="true">›</span></summary>'+
+    routeExpandHtml(seqs,color,note)+"</details>";
+}
+/* Main workings per BRTS number (short E/S workings end earlier and
+   are not listed separately — the destination board wins). */
+var BRTS_MAIN={"1":["1U","1D"],"2":["2U-IO","2D-OI"],"3":["3U","3D"],
+  "4":["4D-LA","4U-AL"],"5":["5U-VN","5D-NV"],"6":["6U","6D"],
+  "7":["7U-SN","7D-NS","7U-ZS","7D-SZ"],"8":["8U-BN","8D-NB"],
+  "9":["9U-VM","9D-MV"],"11":["11U-LO","11D-OL"],
+  "12":["12U-RL","12D-RR"],"14":["14U-SS","14D-SS","14U-SO","14D-OS"],
+  "15":["15D","15U","15D-IA","15U-AI"],"16":["16U-SN","16D-NS"],
+  "17":["17U","17D"],"18":["18D","18U"],"18S":["18S"],"18E":["18E"],
+  "101":["101-C"],"201":["201"]};
 $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
-  return '<div class="route-row"><span class="route-num">'+esc(r[0])+
-    '</span><span class="route-text">'+esc(r[1])+"</span></div>"}).join("");
+  /* Endpoints first; the "(via …)" tail drops to a muted second line. */
+  var cut=r[1].indexOf(" (");
+  var main=cut>-1?r[1].slice(0,cut):r[1];
+  var meta=cut>-1?r[1].slice(cut+1):"";
+  var seqs=(BRTS_MAIN[r[0]]||[]).map(function(id){
+    return BRTS_SEQ.filter(function(s){return s.id===id})[0];
+  }).filter(Boolean);
+  var note=(r[0]==="15"
+    ?"Only the 15D-IA / 15U-AI workings go to the airport; plain 15 ends at RTO Circle. "
+    :"Main workings shown. Short workings (E/S suffixes) may end earlier — check the destination board. ")+
+    "Stops are as listed in the open timetable feed; a long minute gap means the feed lists no intermediate stop there, so treat that stretch as partial.";
+  return routeItemHtml(r[0],"",main,meta,seqs,"var(--teal)",note,"");
+}).join("");
 (function(){
   var seen={},rows=[];
+  function ebusKey(r){
+    if(r.code)return r.code;
+    var ends=[r.stops[0][0],r.stops[r.stops.length-1][0]].sort();
+    return ends.join("|");
+  }
   EBUS_SEQ.forEach(function(r){
-    var key=r.code?r.code:r.id.replace(/^(Pathikashram To |.* To Pathikashram$)/,"");
-    if(r.code&&seen[key])return;
-    if(!r.code&&r.id.indexOf("Pathikashram To ")!==0)return;
+    var key=ebusKey(r);
+    if(seen[key])return;
     seen[key]=true;
-    rows.push('<div class="route-row"><span class="route-num ebus-num">'+esc(r.code||"eBus")+'</span><span class="route-text">'+
-      esc(r.id.replace(/^GTS-\d+[A-Z]? /,"").replace(" To "," ↔ "))+
-      ' · every ~'+r.everyBase+' min'+(IS_SUNDAY?' (Sunday ~'+r.every+')':'')+
-      (r.approx?' · via-point stops':'')+
-      "</span></div>");
+    var seqs=EBUS_SEQ.filter(function(s){return ebusKey(s)===key});
+    var main=r.id.replace(/^GTS-\d+[A-Z]? /,"").replace(" To "," ↔ ");
+    var meta=(r.code?'Every ~'+r.everyBase+' min'
+        :'No confirmed route no. in feed · check destination board · feed average every ~'+r.everyBase+' min')+
+      (IS_SUNDAY?' (Sunday ~'+r.every+')':'')+
+      (r.approx?' · via-point stops':' · full stop list');
+    var note=r.approx
+      ?"Via-point stops only from the published GGTSL timetable — the bus stops at more places between these."
+      :"Full stop list from the open timetable feed; that feed carries only afternoon/evening trips for this corridor.";
+    rows.push(routeItemHtml(r.code||"—","ebus-num",main,meta,seqs,
+      "var(--green)",note,r.code?"":"No confirmed route number in the open feed"));
   });
   $("ebusRoutes").innerHTML=rows.join("");
 })();
+/* Direction choice inside an expanded route; accordion so opening one
+   route closes the previous one in the same list. */
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-route-dir]"):null;
+  if(!btn)return;
+  var box=btn.closest(".route-expand");if(!box)return;
+  var idx=btn.getAttribute("data-route-dir");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-route-dir]"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-route-dir")===idx?"true":"false")});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-route-panel]"),function(p){
+    p.classList.toggle("hidden",p.getAttribute("data-route-panel")!==idx)});
+});
+["brtsRoutes","ebusRoutes"].forEach(function(listId){
+  Array.prototype.forEach.call($(listId).querySelectorAll("details.route-item"),
+    function(item){
+      item.addEventListener("toggle",function(){
+        if(!item.open)return;
+        Array.prototype.forEach.call(
+          $(listId).querySelectorAll("details.route-item"),function(other){
+            if(other!==item)other.open=false;});
+      });
+    });
+});
 $("brtsCount").textContent="· "+BRTS_STATIONS.length+" stations";
 $("brtsChips").innerHTML=BRTS_STATIONS.slice()
   .sort(function(a,b){return a[0].localeCompare(b[0])})
   .map(function(s){
     return '<button type="button" data-station="'+esc(s[0])+'"><span>'+
       esc(s[0])+'</span><span class="chev">›</span></button>'}).join("");
+/* ---------- AMTS in Stations: search-first, capped, folded ----------
+   The reclaim.city "amts" system is the combined Ahmedabad feed
+   (AMTS + Janmarg BRTS + Gandhinagar GTSL), so every result here is
+   filtered back down to AMTS only: BRTS variant codes (3U, 101-C)
+   and eBus route ids never masquerade as AMTS. Nothing is listed in
+   bulk — one stop or one route at a time, top departures only, long
+   stop lists folded inside the chosen route. */
+var amtsSeq=0,amtsTimer=null,amtsCurrentGroups=[],amtsCurrentStop=null;
+function isAmtsRoute(route){
+  return !!route&&!isBRTS(route)&&!/^GTS-/i.test(route)&&
+    !EBUS_SEQ.some(function(e){return e.id===route});
+}
+function amtsGroups(routes){
+  var byKey={},groups=[];
+  (routes||[]).filter(function(r){return isAmtsRoute(r.route)}).forEach(function(r){
+    var base=amtsRouteBase(r.route),key=base+"|"+norm(r.towards||"");
+    if(!byKey[key]){byKey[key]={base:base,towards:r.towards||"",variants:[],
+      departures:0,first:r.first||"",every:null};groups.push(byKey[key]);}
+    var g=byKey[key];
+    if(g.variants.indexOf(r.route)===-1)g.variants.push(r.route);
+    g.departures+=Number(r.departures||0);
+    if(r.first&&(!g.first||r.first<g.first))g.first=r.first;
+    if(r.every_min&&(!g.every||r.every_min<g.every))g.every=r.every_min;
+  });
+  groups.sort(function(a,b){return String(a.first).localeCompare(String(b.first))});
+  return groups;
+}
+function amtsDepRows(groups,limit){
+  return groups.slice(0,limit).map(function(g){
+    var meta="first "+esc(g.first||"—")+
+      (g.variants.length>1?" · "+g.departures+" buses in the next hour · "+
+          esc(g.variants.join(", "))
+        :g.every?" · every ~"+g.every+" min":" · 1 bus in the next hour");
+    return '<button type="button" class="amts-dep" data-amts-route="'+esc(g.base)+
+      '" aria-label="Open AMTS route '+esc(g.base)+' towards '+esc(g.towards)+'">'+
+      '<span class="route-num amts-num">'+esc(g.base)+'</span>'+
+      '<span class="route-text"><span class="route-main">towards '+esc(g.towards)+
+      '</span><span class="route-meta">'+meta+"</span></span></button>";
+  }).join("");
+}
+function amtsSetStatus(text){$("amtsStatus").textContent=text}
+function openAmtsSection(scroll){
+  selectStationSection("st-amts");
+  if(scroll)$("st-amts").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderAmtsStop(d,requestedName){
+  var stop=d.stop||{},name=stop.name||requestedName;
+  var lat=Number(stop.lat),lon=Number(stop.lon);
+  amtsCurrentStop={name:name,lat:lat,lon:lon};
+  amtsCurrentGroups=amtsGroups(((d.timetable||{}).routes)||[]);
+  var when=d.time&&d.time.from&&d.time.to?d.time.from+"–"+d.time.to+" IST":"next hour";
+  var html='<div class="card"><div class="amts-route-head">'+
+    '<span class="route-num amts-num">AMTS</span><h3>'+esc(name)+"</h3></div>"+
+    '<p class="amts-status">Next-hour AMTS departures · '+esc(when)+
+    ' · weekday timetable, unreliable — check the bus board.</p>';
+  if(stop.also_matched&&stop.also_matched.length&&norm(name)!==norm(requestedName))
+    html+='<p class="amts-status">Showing the feed stop “'+esc(name)+'”.</p>';
+  if(amtsCurrentGroups.length){
+    html+='<div id="amtsDepList">'+amtsDepRows(amtsCurrentGroups,10)+"</div>";
+    if(amtsCurrentGroups.length>10)
+      html+='<button type="button" class="amts-more" data-amts-more="1">Show all '+
+        amtsCurrentGroups.length+' AMTS routes in the next hour</button>';
+  }else{
+    html+='<p class="st-note">No AMTS departures in the timetable for the next hour '+
+      'at this stop. That does not prove AMTS never serves it — try a nearby hub '+
+      'or check the stop board.</p>';
+  }
+  html+='<div class="amts-actions">'+
+    '<button type="button" class="btn" data-amts-set="from">Set as From</button>'+
+    '<button type="button" class="btn" data-amts-set="to">Set as To</button>';
+  if(isFinite(lat)&&isFinite(lon))
+    html+='<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+
+      gmaps(name+" AMTS bus stop",lat,lon)+'">Open in Google Maps</a>';
+  html+="</div></div>";
+  $("amtsDetail").innerHTML=html;
+  amtsSetStatus(amtsCurrentGroups.length
+    ?"Tap a route number for its variants, first/last bus and stops."
+    :"Search another stop or route number.");
+}
+function loadAmtsStop(name,scroll){
+  var seq=++amtsSeq;
+  openAmtsSection(scroll);
+  $("amtsSearch").value=name;
+  $("amtsResults").innerHTML="";
+  $("amtsDetail").innerHTML="";
+  amtsSetStatus("Loading AMTS departures for "+name+"…");
+  api("departures",{system:"amts",stop:name,window_min:60,limit:50})
+  .then(function(d){
+    if(seq!==amtsSeq)return;
+    if(!d||d.error||!d.stop){amtsSetStatus("No AMTS stop found for “"+name+"”.");return}
+    renderAmtsStop(d,name);
+  }).catch(function(){
+    if(seq===amtsSeq)amtsSetStatus("AMTS departures are unreachable right now — try again in a moment.");
+  });
+}
+function renderAmtsRoute(d){
+  var route=d.route||"",base=amtsRouteBase(route);
+  var html='<div class="card"><div class="amts-route-head">'+
+    '<span class="route-num amts-num">'+esc(route)+"</span>"+
+    "<h3>AMTS "+esc(base)+"</h3></div>"+
+    '<div class="amts-live-line">'+liveRouteLine("amts",base,"AMTS "+base)+"</div>";
+  (d.directions||[]).forEach(function(dir){
+    var stops=dir.stops||[];
+    var origin=stops.length?stops[0].name:"";
+    html+='<p class="amts-status"><b>'+esc(origin)+" → "+esc(dir.towards||"")+
+      "</b> · timetable unreliable — check the bus board.</p>"+
+      '<div class="fact-grid">'+
+      '<div class="fact"><b>'+esc(dir.trips_a_day!=null?dir.trips_a_day:"—")+
+        '</b><span>trips a day, this direction</span></div>'+
+      '<div class="fact"><b>'+esc(dir.first||"—")+" – "+esc(dir.last||"—")+
+        '</b><span>first – last bus</span></div>'+
+      '<div class="fact"><b>'+esc(dir.run_min!=null?dir.run_min+" min":"—")+
+        '</b><span>end-to-end run</span></div>'+
+      '<div class="fact"><b>'+esc(dir.stops_count!=null?dir.stops_count:stops.length)+
+        '</b><span>stops</span></div></div>';
+    if(Number(dir.trips_a_day)<=6)
+      html+='<p class="st-note">Infrequent route — plan around the first/last times above, not a turn-up-and-go frequency.</p>';
+    if(stops.length){
+      html+='<details class="amts-stops-fold"><summary>Stops in order ('+
+        stops.length+') ›</summary><div class="line-body" style="--rail-color:#8a5a12">'+
+        '<ol class="line-stops">'+stops.map(function(s,i){
+          var term=i===0||i===stops.length-1;
+          return '<li><button type="button" class="line-stop'+(term?" terminus":"")+
+            '" data-amts-stop="'+esc(s.name)+'"><span class="stop-ring"></span>'+
+            '<span class="stop-name">'+esc(s.name)+'</span>'+
+            '<span class="amts-stop-time">+'+esc(s.min_from_start!=null?s.min_from_start:"—")+
+            " min</span></button></li>"}).join("")+"</ol></div></details>";
+    }
+  });
+  html+="</div>";
+  $("amtsDetail").innerHTML=html;
+  amtsSetStatus("Tap a stop for its next-hour AMTS departures, or search another route.");
+}
+function loadAmtsRoute(route,scroll){
+  var seq=++amtsSeq;
+  openAmtsSection(scroll);
+  $("amtsSearch").value=route;
+  $("amtsResults").innerHTML="";
+  $("amtsDetail").innerHTML="";
+  amtsSetStatus("Loading AMTS route "+route+"…");
+  api("route",{system:"amts",route:route}).then(function(d){
+    if(seq!==amtsSeq)return;
+    if(d&&d.route&&d.directions){
+      if(isBRTS(d.route)){
+        amtsSetStatus(route+" is a Janmarg BRTS route, not AMTS — see the BRTS selection above.");
+        return;
+      }
+      if(!isAmtsRoute(d.route)){
+        amtsSetStatus(route+" is not an AMTS route in this feed.");
+        return;
+      }
+      renderAmtsRoute(d);return;
+    }
+    var err=d&&d.error?String(d.error):"";
+    var similar=err.split(/similar:?/i)[1]||"";
+    var variants=similar.split(/[,\s]+/).map(function(v){return v.trim()})
+      .filter(function(v){return v&&isAmtsRoute(v)});
+    /* Keep the list to this number's variants, capped — never a dump. */
+    variants=variants.filter(function(v){
+      return amtsRouteBase(v)===amtsRouteBase(route)||
+        v.toLowerCase().indexOf(route.toLowerCase())===0;
+    }).slice(0,8);
+    if(variants.length){
+      $("amtsResults").innerHTML='<p class="amts-status">AMTS '+esc(route)+
+        ' runs as direction/variant codes — pick one:</p>'+
+        '<div class="amts-variant-grid">'+variants.map(function(v){
+          return '<button type="button" data-amts-route="'+esc(v)+'">'+esc(v)+"</button>";
+        }).join("")+"</div>";
+      amtsSetStatus("The part before the hyphen is the number on the bus; check the destination too.");
+      return;
+    }
+    amtsSetStatus("No AMTS route “"+route+"” found. Try a stop name, or a number such as 66/3.");
+  }).catch(function(){
+    if(seq===amtsSeq)amtsSetStatus("AMTS route data is unreachable right now — try again in a moment.");
+  });
+}
+function runAmtsSearch(raw,scroll){
+  var q=String(raw||"").trim();
+  if(q.length<2){
+    amtsSeq++;$("amtsResults").innerHTML="";$("amtsDetail").innerHTML="";
+    amtsSetStatus("Type at least 2 characters. A stop shows its next-hour AMTS departures; a route number shows its variants, first/last bus and stops.");
+    return;
+  }
+  if(/^[0-9][0-9A-Za-z\/-]*$/.test(q)&&q.length<=12){loadAmtsRoute(q,scroll);return}
+  var seq=++amtsSeq;
+  openAmtsSection(scroll);
+  $("amtsDetail").innerHTML="";
+  amtsSetStatus("Searching AMTS stops for “"+q+"”…");
+  api("stops",{system:"amts",q:q,limit:12}).then(function(d){
+    if(seq!==amtsSeq)return;
+    var seen={},places=((d&&d.places)||[]).filter(function(p){
+      if(!p||!p.name||!inArea(Number(p.lat),Number(p.lon)))return false;
+      var ids=p.stop_ids||[];
+      if(ids.length&&ids.every(function(id){return /^GTSL_/i.test(id)}))return false;
+      var k=norm(p.name);if(seen[k])return false;seen[k]=true;return true;
+    }).slice(0,8);
+    if(!places.length){
+      $("amtsResults").innerHTML="";
+      amtsSetStatus("No bus stop matches “"+q+"”. Try a shorter name, or a route number such as 66/3.");
+      return;
+    }
+    $("amtsResults").innerHTML=places.map(function(p){
+      return '<button type="button" class="st-result" data-amts-stop="'+esc(p.name)+
+        '"><span>'+esc(p.name)+'</span><span class="tags">'+
+        '<span class="tag amts">AMTS departures</span></span></button>';
+    }).join("");
+    amtsSetStatus("Tap a stop for its next-hour AMTS departures. Shared BRTS stops are filtered to AMTS only.");
+  }).catch(function(){
+    if(seq===amtsSeq)amtsSetStatus("AMTS stop search is unreachable right now — try again in a moment.");
+  });
+}
+$("amtsSearch").addEventListener("input",function(){
+  var value=this.value;
+  clearTimeout(amtsTimer);
+  amtsTimer=setTimeout(function(){runAmtsSearch(value,false)},350);
+});
+$("amtsSearch").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){clearTimeout(amtsTimer);runAmtsSearch(this.value,false)}
+});
+$("amtsLiveBtn").addEventListener("click",function(){
+  liveFocus=null;pendingFocusZoom=false;
+  setLiveFilter("amts");activate("live");
+});
+$("amtsPlanToggle").addEventListener("click",function(){
+  includeAmts=!includeAmts;paintAmtsToggles();
+});
+paintAmtsToggles();
+document.addEventListener("click",function(e){
+  var routeBtn=e.target.closest?e.target.closest("[data-amts-route]"):null;
+  if(routeBtn){loadAmtsRoute(routeBtn.getAttribute("data-amts-route"),true);return}
+  var stopBtn=e.target.closest?e.target.closest("[data-amts-stop]"):null;
+  if(stopBtn){loadAmtsStop(stopBtn.getAttribute("data-amts-stop"),true);return}
+  var queryBtn=e.target.closest?e.target.closest("[data-amts-query]"):null;
+  if(queryBtn){
+    var q=queryBtn.getAttribute("data-amts-query");
+    openAmtsSection(true);$("amtsSearch").value=q;runAmtsSearch(q,false);return;
+  }
+  var moreBtn=e.target.closest?e.target.closest("[data-amts-more]"):null;
+  if(moreBtn){
+    $("amtsDepList").innerHTML=amtsDepRows(amtsCurrentGroups,amtsCurrentGroups.length);
+    moreBtn.remove();return;
+  }
+  var setBtn=e.target.closest?e.target.closest("[data-amts-set]"):null;
+  if(setBtn&&amtsCurrentStop&&isFinite(amtsCurrentStop.lat)&&isFinite(amtsCurrentStop.lon)){
+    setPoint(setBtn.getAttribute("data-amts-set"),
+      {name:amtsCurrentStop.name+" AMTS stop",lat:amtsCurrentStop.lat,
+       lon:amtsCurrentStop.lon,label:amtsCurrentStop.name,source:"amts"});
+    activate("plan");
+  }
+});
+
 /* Station search: every mode, tap a result for its detail card above. */
 $("stationSearch").addEventListener("input",function(){
   var q=norm(this.value),box=$("stationSearchResults");
   if(q.length<2){box.innerHTML="";return}
   var hits=STATION_LIST.filter(function(st){
     return norm(st.name).indexOf(q)>-1}).slice(0,12);
-  box.innerHTML=hits.length?hits.map(function(st){
+  /* AMTS stops/routes are not dumped into this list — one compact row
+     hands the same query to the AMTS selection instead. */
+  var amtsRow='<button type="button" class="st-result" data-amts-query="'+
+    esc(this.value.trim())+'"><span>Search AMTS stops/routes for “'+
+    esc(this.value.trim())+'”</span><span class="tags">'+
+    '<span class="tag amts">AMTS</span></span></button>';
+  box.innerHTML=(hits.length?hits.map(function(st){
     return '<button type="button" class="st-result" data-station="'+esc(st.name)+'">'+
       "<span>"+esc(st.name)+'</span><span class="tags">'+
       stationTags(st.name,null)+"</span></button>"}).join("")
-    :'<p class="note" style="margin:4px 0">No station matches “'+esc(this.value)+'”.</p>';
+    :'<p class="note" style="margin:4px 0">No station matches “'+esc(this.value)+'”.</p>')
+    +amtsRow;
 });
 var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
 function showStation(name){
@@ -4825,18 +5384,44 @@ function showStation(name){
     '<p class="note">Airport shuttles are not in the open timetable feed — times above are from published Janmarg timings; check the bus board.</p>'
     :"";
   if(airportHtml)$("stationDeps").innerHTML=airportHtml;
-  if(s.brts||s.ebus){
-    api("departures",{system:"amts",stop:s.name}).then(function(d){
-      var routes=((d.timetable||{}).routes||[]).filter(function(r){
-        return isBRTS(r.route)||EBUS_SEQ.some(function(e){return e.id===r.route});
-      }).slice(0,8);
-      if(!routes.length)return;
-      $("stationDeps").innerHTML=airportHtml+'<h2 style="font-size:1rem">Departures (next hour, timetable)</h2>'+
+  /* One departures call serves BRTS/eBus (shown) and AMTS (folded
+     away, top routes only, so a shared station never becomes a wall
+     of AMTS rows). The AMTS block is dropped if the feed matched a
+     stop far from every pin here, and a late response for a station
+     the user has already left never overwrites the new detail. */
+  api("departures",{system:"amts",stop:s.name,window_min:60,limit:50}).then(function(d){
+    if(lastStationName!==name||!$("stationDeps"))return;
+    var all=((d.timetable||{}).routes)||[];
+    var routes=all.filter(function(r){
+      return isBRTS(r.route)||EBUS_SEQ.some(function(e){return e.id===r.route});
+    }).slice(0,8);
+    var stopLat=Number(d.stop&&d.stop.lat),stopLon=Number(d.stop&&d.stop.lon);
+    var nearPin=pinList.some(function(pin){
+      return isFinite(stopLat)&&isFinite(stopLon)&&
+        hav(pin.lat,pin.lon,stopLat,stopLon)<=700;});
+    var groups=nearPin?amtsGroups(all):[];
+    var amtsHtml="";
+    if(groups.length){
+      var feedStop=d.stop&&d.stop.name?d.stop.name:s.name;
+      amtsHtml='<details class="fold" style="margin-top:12px"><summary>'+
+        '<span class="fold-title"><span class="ls-main">AMTS departures (unreliable) '+
+        '<span class="note">'+groups.length+' route'+(groups.length===1?"":"s")+
+        ' in the next hour'+(norm(feedStop)!==norm(s.name)
+          ?" · feed stop “"+esc(feedStop)+"”":"")+
+        '</span></span><span class="chev">›</span></span></summary>'+
+        '<div class="fold-body">'+amtsDepRows(groups,8)+
+        (groups.length>8?'<p class="note">Showing the first 8 by departure time — '+
+          'use the AMTS selection above for the full stop.</p>':"")+
+        "</div></details>";
+    }
+    if(!routes.length&&!amtsHtml)return;
+    $("stationDeps").innerHTML=airportHtml+
+      (routes.length?'<h2 style="font-size:1rem">Departures (next hour, timetable)</h2>'+
         routes.map(function(r){
           return '<div class="route-row"><b>'+esc(r.route)+'</b><span>towards '+esc(r.towards)+
-            " · first "+esc(r.first)+(r.every_min?" · every ~"+r.every_min+" min":"")+"</span></div>"}).join("");
-    }).catch(function(){});
-  }
+            " · first "+esc(r.first)+(r.every_min?" · every ~"+r.every_min+" min":"")+"</span></div>"}).join("")
+        :"")+amtsHtml;
+  }).catch(function(){});
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-station]"):null;
