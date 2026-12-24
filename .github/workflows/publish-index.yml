@@ -1,0 +1,60 @@
+name: Publish index
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-index.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish uploaded HTML as index preserving Mappls key
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, pathlib
+          src = pathlib.Path('amdavadgo-live.html')
+          if not src.exists():
+              raise SystemExit('uploaded amdavadgo-live.html missing')
+          html = src.read_text(encoding='utf-8')
+          if 'AMTS' not in html.upper():
+              raise SystemExit('AMTS directory marker not found in uploaded file')
+          print('AMTS occurrences:', html.upper().count('AMTS'))
+          key = None
+          # Prefer key already in current index; otherwise search history newest first.
+          candidates = []
+          if pathlib.Path('index.html').exists():
+              candidates.append(pathlib.Path('index.html').read_text(encoding='utf-8', errors='ignore'))
+          revs = subprocess.check_output(['git','rev-list','--all','--','index.html'], text=True).splitlines()
+          for rev in revs[:50]:
+              try:
+                  candidates.append(subprocess.check_output(['git','show',f'{rev}:index.html'], text=True, errors='ignore'))
+              except Exception:
+                  pass
+          pat = re.compile(r"window\.MAPPLS_KEY\s*=\s*['\"]([^'\"]+)['\"]")
+          for cand in candidates:
+              m = pat.search(cand)
+              if m and m.group(1) and '__MAPPLS' not in m.group(1):
+                  key = m.group(1)
+                  break
+          if not key:
+              raise SystemExit('existing Mappls key not found')
+          assign = re.compile(r"window\.MAPPLS_KEY\s*=\s*['\"][^'\"]*['\"]")
+          if not assign.search(html) and '__MAPPLS_KEY__' not in html:
+              raise SystemExit('Mappls key assignment or placeholder not found in uploaded file')
+          html = assign.sub(lambda m: f"window.MAPPLS_KEY = '{key}'", html, count=1)
+          html = html.replace('__MAPPLS_KEY__', key)
+          if '__MAPPLS_KEY__' in html:
+              raise SystemExit('Mappls placeholder remains after replacement')
+          pathlib.Path('index.html').write_text(html, encoding='utf-8')
+          src.unlink()
+          print('published bytes:', len(html.encode('utf-8')))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html amdavadgo-live.html
+          git commit -m 'Publish amdavadgo-live.html as index.html'
+          git push
