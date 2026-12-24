@@ -324,6 +324,7 @@ body.sheet-open{overflow:hidden}
 .follow-steps li{padding:13px 8px;border-bottom:1px solid var(--line);border-radius:0}
 .follow-steps li.current{background:var(--blue-soft);border-radius:12px;border-bottom-color:transparent}
 .detail-head{font-size:1.02rem;margin:20px 0 2px}
+.detail-head svg{width:18px;height:18px;vertical-align:-3px;color:var(--mut)}
 .stops-list{list-style:none;margin:8px 0 0;padding:0}
 .stops-list li{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;
   border-bottom:1px solid var(--line)}
@@ -382,7 +383,7 @@ body.sheet-open{overflow:hidden}
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
-      AMTS is off unless you switch it on. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1).</p>
+      AMTS is off unless you switch it on. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1).</p>
       </details>
     </div>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
@@ -407,18 +408,14 @@ body.sheet-open{overflow:hidden}
           <p class="follow-next" id="followNext">Select an option below</p>
           <p class="follow-meta" id="followMeta"></p>
           <div class="follow-bar" aria-hidden="true"><i id="followBarFill"></i></div>
-          <p class="follow-leg-meta" id="followLegMeta"></p>
           <div class="follow-leg-row">
             <button type="button" class="btn primary" id="followAdvance">Next leg ›</button>
             <button type="button" class="btn" id="followBackLeg">‹ Back a leg</button>
           </div>
           <p class="note" id="followWalkNote" role="status" aria-live="polite" style="margin-top:10px"></p>
+          <a class="btn hidden" id="followWalkDir" href="#" target="_blank" rel="noopener"
+             style="text-decoration:none">Walking directions ↗</a>
           <p class="note" id="followNote" role="status" aria-live="polite" style="margin-top:6px"></p>
-          <div class="row" style="margin-top:10px">
-            <a class="btn hidden" id="followDir" href="#" target="_blank" rel="noopener"
-               style="text-decoration:none">Walking directions ↗</a>
-            <button type="button" class="btn" id="followDemo">Demo walk</button>
-          </div>
           <ol class="follow-steps" id="followSteps"></ol>
           <h3 class="detail-head" id="followDetailHead">Details, warnings &amp; live buses</h3>
           <div id="followDetail"></div>
@@ -546,7 +543,7 @@ body.sheet-open{overflow:hidden}
     BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Independent prototype, not affiliated with AMC/AJL/GMRC/GGTSL.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
-    Metro first/last trains follow GMRC's 18 May 2026 timetable (Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min) and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Walk distances on the result cards are straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (Mappls walking routing first, OpenStreetMap pedestrian routing — © OpenStreetMap contributors — as fallback) and shows that route's true distance, time and turn-by-turn directions — allow that longer figure, not the card's. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+    Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate; BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Walk distances on the result cards are straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (Mappls walking routing first, OpenStreetMap pedestrian routing — © OpenStreetMap contributors — as fallback) and shows that route's true distance, time and turn-by-turn directions — allow that longer figure, not the card's. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).
   </footer>
 </div>
@@ -1611,6 +1608,8 @@ function fetchLive(){
     $("liveUpdated").textContent=upd.length
       ?upd.join(" · ")+" IST · fixes older than 10 min are dropped"
       :"Live feed not read yet — retrying every 15 seconds.";
+    if(typeof updateLiveStrips==="function"&&typeof ICON!=="undefined")
+      updateLiveStrips();
     return {brts:liveBrts,ebus:liveEbus,amts:liveAmts,ok:liveOk,feedAt:liveFeedAt};
   });
 }
@@ -1659,6 +1658,125 @@ function liveRouteLine(kind,base,label,opts){
     '" aria-label="See '+esc(label)+' live buses on the Live tab">'+
     esc(text)+' <span class="live-tap">See on Live map ›</span></button>';
 }
+/* Live next-bus ETAs for a BRTS boarding stop, matched to the plan leg:
+   a bus counts only if it is on this route, heading the leg's way
+   (U/D direction letter when the variant carries one; E/S short
+   workings are judged by position + terminus instead), snapped onto a
+   stop sequence that contains board before alight, still before the
+   boarding stop, and terminating at or beyond the alighting stop
+   (the feed's next_stop is really the terminus). ETA is the timetable
+   minutes along that sequence from the bus's snapped position to the
+   boarding stop, minus the GPS fix age — many fixes lag several
+   minutes, so a bus whose corrected ETA is already past is dropped
+   rather than shown as "due". Returns [{etaMin,veh,ageS,spd}] soonest
+   first; empty means no fresh live bus can honestly be matched and
+   the plan must say timetable estimate instead. */
+function seqGeometry(seq){
+  if(seq._pts)return seq;
+  seq._names=seq.stops.map(function(s){return norm(s[0])});
+  seq._pts=seq.stops.map(function(s){return [s[1],s[2]]});
+  seq._cum=[0];
+  for(var i=1;i<seq._pts.length;i++)
+    seq._cum.push(seq._cum[i-1]+hav(seq._pts[i-1][0],seq._pts[i-1][1],
+      seq._pts[i][0],seq._pts[i][1]));
+  return seq;
+}
+function seqMinuteAt(seq,along){
+  var cum=seq._cum,stops=seq.stops;
+  if(along<=0)return stops[0][3];
+  for(var i=1;i<cum.length;i++){
+    if(along<=cum[i]){
+      var span=cum[i]-cum[i-1]||1;
+      return stops[i-1][3]+(stops[i][3]-stops[i-1][3])*
+        (along-cum[i-1])/span;
+    }
+  }
+  return stops[stops.length-1][3];
+}
+function dirLetter(code,base){
+  var rest=String(code||"").slice(String(base).length);
+  return /^[A-Za-z]/.test(rest)?rest[0].toUpperCase():"";
+}
+function liveBusEtas(base,board,alight){
+  if(!liveOk.brts||!base||!board||!alight)return [];
+  var nb=norm(board),na=norm(alight),nowSec=Date.now()/1000,out=[];
+  liveBrts.forEach(function(b){
+    if(!busOnRoute("brts",base,b))return;
+    var age=nowSec-Number(b.t||0);
+    if(age>600||age<-120)return;
+    var bdir=dirLetter(b.oprs,base),best=null;
+    BRTS_SEQ.forEach(function(seq){
+      var sbase=seq.base||(seq.id.match(/^\d+/)||[seq.id])[0];
+      if(sbase!==base)return;
+      var sdir=dirLetter(seq.id,base);
+      if((sdir==="U"||sdir==="D")&&(bdir==="U"||bdir==="D")&&sdir!==bdir)
+        return;
+      seqGeometry(seq);
+      var bi=seq._names.indexOf(nb),ai=seq._names.indexOf(na);
+      if(bi<0||ai<=bi)return;
+      var ti=b.next?seq._names.indexOf(norm(b.next)):-1;
+      if(ti>=0&&ti<ai)return; /* terminates before the alighting stop */
+      var snap=followSnap({pts:seq._pts,cum:seq._cum},b.lat,b.lon);
+      if(snap.off>700||snap.along>seq._cum[bi]+100)return;
+      var eta=seqMinuteAt(seq,seq._cum[bi])-seqMinuteAt(seq,snap.along)
+        -Math.max(0,age)/60;
+      if(eta<-1)return; /* fix too old: it may already have passed */
+      if(!best||snap.off<best.off)
+        best={off:snap.off,etaMin:Math.max(0,eta)};
+    });
+    if(best)out.push({etaMin:best.etaMin,veh:b.veh,
+      ageS:Math.max(0,Math.round(age)),spd:Number(b.spd)||0});
+  });
+  out.sort(function(x,y){return x.etaMin-y.etaMin});
+  return out;
+}
+function etaMinsText(etas){
+  return etas.slice(0,3).map(function(e){
+    return "~"+Math.max(1,Math.round(e.etaMin))}).join(", ");
+}
+/* Card strip for a BRTS leg, from live ETAs when they exist. */
+function liveEtaStripHtml(base,board,alight,every){
+  var etas=liveBusEtas(base,board,alight);
+  if(etas.length)
+    return '<b>Next BRTS '+esc(base)+' bus in '+etaMinsText(etas)+
+      ' min</b> <span class="strip-mut">at '+esc(board)+
+      ' · live GPS, approx</span>';
+  var n=liveOk.brts?routeBuses("brts",base).length:0;
+  if(n)return '<b>No live BRTS '+esc(base)+' bus heading to '+
+    esc(board)+' yet</b> <span class="strip-mut">· every ~'+every+
+    ' min · timetable estimate</span>';
+  return '<b>BRTS '+esc(base)+' every ~'+every+' min</b>'+
+    ' <span class="strip-mut">at '+esc(board)+
+    ' · no live bus in the feed right now</span>';
+}
+/* Detail-line version: same ETAs, tappable to the Live map. */
+function liveEtaLine(base,board,alight,opts){
+  opts=opts||{};
+  var etas=liveBusEtas(base,board,alight);
+  if(!etas.length)
+    return liveRouteLine("brts",base,"BRTS "+base,opts);
+  var text="● Live: next bus to "+board+" in "+etaMinsText(etas)+
+    " min (GPS approx)"+
+    (opts.usedInPlan?" — this plan's timing uses that bus":"");
+  return '<button type="button" class="live-link live-on"'+
+    ' data-live-route="brts" data-route="'+esc(base)+
+    '" data-label="BRTS '+esc(base)+
+    '" aria-label="See BRTS '+esc(base)+' live buses on the Live tab">'+
+    esc(text)+' <span class="live-tap">See on Live map ›</span></button>';
+}
+/* Refresh every visible BRTS card/sheet strip from the newest feed,
+   so the "next bus" line keeps matching the live buses instead of
+   freezing at search time. Strips carry their leg in data attributes. */
+function updateLiveStrips(){
+  document.querySelectorAll("[data-live-strip]").forEach(function(el){
+    var base=el.getAttribute("data-live-strip"),
+      board=el.getAttribute("data-board"),
+      alight=el.getAttribute("data-alight"),
+      every=el.getAttribute("data-every");
+    el.innerHTML=ICON.signal+"<span>"+
+      liveEtaStripHtml(base,board,alight,every)+"</span>";
+  });
+}
 
 /* ---------- plan ---------- */
 function api(path,params){
@@ -1678,9 +1796,11 @@ function api(path,params){
 /* Sunday services run thinner than the weekday timetable the frequencies
    come from: assume ~30% fewer buses, so waits and headways stretch by
    1/0.7 on Sundays (IST). Metro waits stretch the same way. */
-var IS_SUNDAY=(function(){try{
+var IST_WEEKDAY=(function(){try{
   return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",weekday:"short"})
-    .format(new Date())==="Sun"}catch(e){return new Date().getDay()===0}})();
+    .format(new Date())}catch(e){
+  return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date().getDay()]}})();
+var IS_SUNDAY=IST_WEEKDAY==="Sun";
 var SUNDAY_WAIT=IS_SUNDAY?1/0.7:1;
 /* ---------- metro operating hours (GMRC timetable, 18 May 2026) ----------
    First/last departures from each line end, in minutes after midnight IST.
@@ -1700,11 +1820,21 @@ var METRO_HOURS={
   violet:{fwd:[[456,618],[966,1137]],                  /* GNLU->GIFT 07:36-10:18 & 16:06-18:57 */
           rev:[[468,630],[978,1153]]}                  /* GIFT->GNLU ~07:48-10:30 & ~16:18-19:13 */
 };
+/* GMRC frequency chart (timetable effective 18 May 2026, rechecked
+   24 Dec 2026 — still the current chart). GMRC publishes first/last
+   trains and these gaps, not a departure list per station and no
+   live trains, so a boarding clock in a plan is arrival + half the
+   gap: an average-wait estimate, never an exact departure. */
 function metroHeadway(cls,atMin){
   if(cls==="yellow")return atMin<480?40:24;  /* ~40 min before 8 am, then ~24 */
-  if(cls==="red")return 12;
+  if(cls==="red")return atMin>=1320?20:12;   /* 20 min after 10 pm */
   if(cls==="violet")return atMin<720?50:60;  /* sparse shift service */
-  return 10;                                 /* blue */
+  /* blue: 20 early/late, 12 Sundays, 7 weekday peak, else 10 */
+  if(atMin<420||atMin>=1320)return 20;
+  if(IS_SUNDAY)return 12;
+  var peak=(atMin>=480&&atMin<660)||(atMin>=1020&&atMin<1200);
+  if(IST_WEEKDAY==="Sat")return peak?10:12;
+  return peak?7:10;
 }
 var IST_FMT=null;
 function istNowMin(){
@@ -1738,7 +1868,8 @@ function metroBoarding(edge,arriveMin,through){
   if(!spec)return{wait:5,boardMin:arriveMin+5,firstMin:null,lastMin:null,
     headway:10,kind:"normal"};
   var head=metroHeadway(edge.line.cls,arriveMin);
-  var expected=through?1:Math.min(30,head/2*SUNDAY_WAIT);
+  var expected=through?1:Math.min(30,head/2); /* metro gaps already
+    carry the Sunday figure; no extra Sunday stretch */
   var wins=spec[edge.dir];
   for(var i=0;i<wins.length;i++){
     var first=wins[i][0]+edge.offset,last=wins[i][1]+edge.offset;
@@ -2352,7 +2483,11 @@ function optionCardHtml(o){
       (o.changes?o.changes+' change'+(o.changes>1?'s':''):'No changes')+'</span>':"")+
     '</div>'+
     (o.tradeoff?'<p class="opt-tradeoff">'+esc(o.tradeoff)+'</p>':"")+
-    (o.strip?'<div class="live-strip">'+ICON.signal+'<span>'+o.strip+'</span></div>':"")+
+    (o.strip?'<div class="live-strip"'+(o.liveInfo?
+      ' data-live-strip="'+esc(o.liveInfo.base)+'" data-board="'+
+      esc(o.liveInfo.board)+'" data-alight="'+esc(o.liveInfo.alight)+
+      '" data-every="'+esc(o.liveInfo.every)+'"':"")+'>'+
+      ICON.signal+'<span>'+o.strip+'</span></div>':"")+
     (o.idx>-1?'<button type="button" class="opt-open" data-follow-btn="'+o.idx+
       '"><span>Open map &amp; steps</span><span aria-hidden="true">›</span></button>':"")+
     '</div>';
@@ -2365,13 +2500,8 @@ function localStripHtml(legs){
   var l=legs.filter(function(x){return x.mode!=="walk"})[0];
   if(!l)return '<b>Walk the whole way</b> <span class="strip-mut">— no bus or train needed</span>';
   var board=' <span class="strip-mut">at '+esc(l.board)+'</span>';
-  if(l.mode==="brts"){
-    var base=l.route.base,n=liveOk.brts?routeBuses("brts",base).length:0;
-    if(n)return '<b>'+n+' bus'+(n>1?'es':'')+' live on BRTS '+esc(base)+' now</b>'+board+
-      ' <span class="strip-mut">· every ~'+l.route.every+' min</span>';
-    return '<b>BRTS '+esc(base)+' every ~'+l.route.every+' min</b>'+board+
-      ' <span class="strip-mut">· no live bus in the feed right now</span>';
-  }
+  if(l.mode==="brts")
+    return liveEtaStripHtml(l.route.base,l.board,l.alight,l.route.every);
   if(l.mode==="ebus"){
     var near=nearestLiveEbus(l.boardLat,l.boardLon);
     if(liveOk.ebus&&liveEbus.length&&near)
@@ -2383,7 +2513,8 @@ function localStripHtml(legs){
   if(l.mode==="metro"){
     var head=l.metroChecks&&l.metroChecks[0]?l.metroChecks[0].headway:null;
     return '<b>'+esc(l.line.name)+' metro towards '+esc(l.towards)+'</b>'+board+
-      (head?' <span class="strip-mut">· trains every ~'+head+' min</span>':"");
+      (head?' <span class="strip-mut">· trains every ~'+head+
+        ' min · approx, no live trains</span>':"");
   }
   if(l.mode==="gsrtc")
     return '<b>GSRTC towards '+esc(l.towards)+'</b>'+board+
@@ -2404,7 +2535,22 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
   var walkM=0,fare=0,t=0,dataNotes=0,metroRunKm=0;
   var html=legs.map(function(l){
     if(l.mode!=="metro")metroRunKm=0;
-    var start=t;t+=l.wait;
+    var start=t;
+    /* Match the plan clock to a real bus when one can be matched:
+       for a BRTS leg boarding soon, the wait is the live ETA of the
+       first catchable bus (after the walk to the stop), not the
+       average headway wait. Stale fixes and far-off buses never
+       override the timetable estimate. */
+    if(l.mode==="brts"&&start<=30&&!l.route.limited){
+      var etas=liveBusEtas(l.route.base,l.board,l.alight);
+      var chosen=etas.filter(function(e){
+        return e.etaMin>=start-1&&e.etaMin<=start+45&&e.ageS<=360})[0];
+      if(chosen){
+        l.wait=Math.max(0,chosen.etaMin-start);
+        l.liveUsed=chosen;
+      }
+    }
+    t+=l.wait;
     var boardAt=fmtClock(t);t+=l.mins;
     var arriveAt=fmtClock(t);
     if(l.mode==="walk"){
@@ -2450,12 +2596,13 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
           ?'<p>Stay on the train at <b>'+esc(l.board)+'</b> ('+esc(l.line.name)+
            ') towards '+esc(l.towards)+'</p>'
           :'<p>Board <b>'+esc(l.line.name)+' metro</b> at <b>'+esc(l.board)+'</b> towards '+
-           esc(l.towards)+' ~'+boardAt+'</p>')+
+           esc(l.towards)+' — next train approx ~'+boardAt+'</p>')+
         '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
         '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · '+
         (l.through&&l.wait<=1?'through train — stay on board at the junction'
-          :'allow ~'+Math.round(l.wait)+' min wait for the train'+
-           (head?' · trains every ~'+head+' min':''))+
+          :'allow ~'+Math.round(l.wait)+' min wait'+
+           (head?' (average for trains every ~'+head+' min — approx, '+
+             'no live metro; check the station board)':''))+
         (tight?' · last train from '+esc(tight.boardName)+' ~'+fmtMinOfDay(tight.lastMin):'')+
         (l.through&&l.wait>1?' · Red/Yellow through corridor at Koteshwar Road — stay on the '+
           esc(l.towards)+'-bound train':'')+'</p>'+metroWarn+'</div></div>';
@@ -2515,21 +2662,27 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
       '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · '+
       (l.route.limited?'limited trips — boarding above is a listed departure; check the timing before relying on it'
-        :'buses every ~'+l.route.every+' min · allow ~'+Math.round(l.wait)+' min wait')+
+        :l.liveUsed?'wait ~'+Math.round(l.wait)+' min for the live bus above · buses every ~'+l.route.every+' min'
+        :'buses every ~'+l.route.every+' min · allow ~'+Math.round(l.wait)+' min wait (timetable estimate)')+
       (airportLeg&&atAirport?' · airport shuttle fare ₹50':'')+'</p>'+
       (airportLeg?'<p class="small">Airport shuttle, timetable estimate'+
         (l.route.hours?' · '+esc(l.route.hours):'')+
         ' — check the bus board says Airport before boarding.</p>':"")+
       serviceWarnHtml(l.busChecks)+
-      liveRouteLine("brts",l.route.base,"BRTS "+l.route.base,{
+      liveEtaLine(l.route.base,l.board,l.alight,{
+        usedInPlan:!!l.liveUsed,
         extraLive:airportLeg?" (feed may not distinguish airport trips)":"",
         extraNone:airportLeg?" — airport buses appear in the GPS feed only sometimes":""})+
       '</div></div>';
   }).join("");
   var rideM=0;legs.forEach(function(l){if(l.mode!=="walk")rideM+=l.dist});
+  var firstRide=legs.filter(function(x){return x.mode!=="walk"})[0];
   var meta={label:label,pills:localPills(legs),fare:fare,totalMin:t,
     arrive:fmtClock(t),walkM:walkM,rideM:rideM,changes:plan.changes,
     tradeoff:opts.tradeoff||"",strip:localStripHtml(legs),
+    liveInfo:firstRide&&firstRide.mode==="brts"?
+      {base:firstRide.route.base,board:firstRide.board,
+       alight:firstRide.alight,every:firstRide.route.every}:null,
     highlight:!!opts.highlight};
   var fo=followFromLocal(label,opts.summary,plan,legs,fromPoint,toPoint,t);
   fo.detailHtml=html;fo.cardMeta=meta;
@@ -2745,7 +2898,7 @@ function busPlanCard(opt,label,from,to){
         extraLive:" (unreliable)",extraNone:" (unreliable)"});
     }else if(kind==="brts"){
       var brtsBase=(leg.bus.match(/^\d+/)||[""])[0];
-      liveNote=liveRouteLine("brts",brtsBase,"BRTS "+brtsBase);
+      liveNote=liveEtaLine(brtsBase,leg.board,leg.alight);
     }else if(kind==="ebus"){
       var stop=EBUS_STOPS[norm(leg.board)];
       liveNote=ebusLiveHtml(stop?stop.lat:null,stop?stop.lon:null,leg.board,leg.bus);
@@ -2762,18 +2915,26 @@ function busPlanCard(opt,label,from,to){
     var a=busStopCoord(l.board),b=busStopCoord(l.alight);
     if(a&&b)rideM2+=hav(a.lat,a.lon,b.lat,b.lon);
   });
-  var firstBus=apiBusLegs(opt)[0],strip2="";
+  var firstBus=apiBusLegs(opt)[0],strip2="",liveInfo2=null;
   if(firstBus){
     var fk=legKind(firstBus),fbase=busRouteBase(firstBus.bus,fk);
     var flabel=fk==="ebus"?"eBus "+firstBus.bus
       :fk==="brts"?"BRTS "+fbase:"AMTS "+fbase;
-    var fn=(fk==="brts"||fk==="amts")&&liveOk.brts?
-      routeBuses(fk,fbase).length:0;
-    strip2=fn?'<b>'+fn+' bus'+(fn>1?'es':'')+' live on '+esc(flabel)+' now</b>'
-      :'<b>'+esc(flabel)+(firstBus.board_at?' at '+esc(firstBus.board_at):'')+'</b>';
-    strip2+=' <span class="strip-mut">at '+esc(firstBus.board)+
-      (firstBus.every_min?' · every ~'+firstBus.every_min+' min':'')+
-      ' · weekday timetable</span>';
+    if(fk==="brts"){
+      /* timetable board_at stays, but the strip shows the actual
+         next live bus so the two can be compared at a glance */
+      strip2=liveEtaStripHtml(fbase,firstBus.board,firstBus.alight,
+        firstBus.every_min||10);
+      liveInfo2={base:fbase,board:firstBus.board,
+        alight:firstBus.alight,every:firstBus.every_min||10};
+    }else{
+      var fn=fk==="amts"&&liveOk.brts?routeBuses(fk,fbase).length:0;
+      strip2=fn?'<b>'+fn+' bus'+(fn>1?'es':'')+' live on '+esc(flabel)+' now</b>'
+        :'<b>'+esc(flabel)+(firstBus.board_at?' at '+esc(firstBus.board_at):'')+'</b>';
+      strip2+=' <span class="strip-mut">at '+esc(firstBus.board)+
+        (firstBus.every_min?' · every ~'+firstBus.every_min+' min':'')+
+        ' · weekday timetable</span>';
+    }
   }
   var meta2={label:label,
     pills:apiBusLegs(opt).map(function(l){
@@ -2785,7 +2946,8 @@ function busPlanCard(opt,label,from,to){
     fare:fare,totalMin:opt.total_min,arrive:headerArrive,
     walkM:apiWalkM(opt),rideM:rideM2,
     changes:opt.changes!=null?opt.changes:Math.max(0,apiBusLegs(opt).length-1),
-    strip:strip2,warnLabel:/unreliable/i.test(label)};
+    strip:strip2,liveInfo:liveInfo2,
+    warnLabel:/unreliable/i.test(label)};
   var fo2=followFromApi(opt,from,to,label);
   fo2.detailHtml=html;fo2.cardMeta=meta2;
   meta2.idx=registerFollow(fo2);
@@ -3443,7 +3605,7 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       stops:l.stopList||[],
       boardLat:l.boardLat,boardLon:l.boardLon,
       alightLat:l.alightLat,alightLon:l.alightLon,
-      dist:l.dist,mins:l.mins+(l.wait||0),
+      dist:l.dist,mins:l.mins,wait:l.wait||0,
       liveKind:l.mode==="brts"?"brts":l.mode==="ebus"?"ebus":null,
       liveBase:l.mode==="brts"?(l.route.base||""):null};
   });
@@ -3556,7 +3718,7 @@ function registerFollow(opt){
    exhausted, or any error — the free OpenStreetMap routers take
    over: Valhalla first, then FOSSGIS OSRM foot routing. If all fail,
    the dotted line stays but is labelled straight-line-only, with the
-   Walking directions link as the way to the actual streets. The
+   the step text. The
    routed distance/time/turns also replace the card's straight-line
    walk estimate in the follow steps, so the HUD counts down the
    walk you will really do. Results are cached in memory per
@@ -3567,7 +3729,7 @@ var walkRouteCache={};
    replace MAPPLS_KEY_PLACEHOLDER with the console key when
    publishing to the whitelisted domain, and Mappls walking routes
    switch on; until then every walk uses the OSM fallback. */
-var MAPPLS_KEY_PLACEHOLDER="MAPPLS_KEY_PLACEHOLDER";
+var MAPPLS_KEY_PLACEHOLDER="pemnrbgdddcdllzvcxtllsntlwqxwwjybmjc";
 var mapplsConfigured=!!MAPPLS_KEY_PLACEHOLDER&&
   MAPPLS_KEY_PLACEHOLDER!=="MAPPLS_KEY_PLACEHOLDER";
 /* Set when Mappls refuses us (bad origin, wallet empty, quota):
@@ -3732,50 +3894,49 @@ function applyWalkRoutesToSteps(opt){
     }
   });
 }
+/* Walking directions live on the map (dotted routed line) and in the
+   step text (turns + real distance), so no explanatory paragraph is
+   shown when routing worked — only a short warning when a stretch
+   could not be routed and the dotted line is straight-line only. */
 function walkNoteText(opt){
-  var walks=opt.segments.filter(function(s){
-    return s.mode==="walk"&&(s.straightM==null?
-      hav(s.pts[0][0],s.pts[0][1],s.pts[s.pts.length-1][0],
-          s.pts[s.pts.length-1][1]):s.straightM)>=40});
-  if(!walks.length)return "";
-  var routed=walks.filter(function(s){return s.routed});
-  var failed=walks.filter(function(s){return s.routeFailed});
-  if(failed.length&&!routed.length)
-    return "Couldn't load the road-by-road walking route just now — "+
-      "the dotted line is a straight-line guide only, not a path you "+
-      "can walk. Use “Walking directions” below for the actual streets.";
-  var realM=0,straightM=0,mins=0;
-  routed.forEach(function(s){realM+=s.distM;straightM+=s.straightM||s.distM;
-    mins+=s.mins||0});
-  var viaMappls=routed.some(function(s){return s.routeSource==="mappls"});
-  var viaOsm=routed.some(function(s){return s.routeSource!=="mappls"});
-  var text="Dotted walking line follows roads & paths ("+
-    (viaMappls&&viaOsm?"Mappls + OpenStreetMap pedestrian routing":
-     viaMappls?"Mappls walking route":"OpenStreetMap pedestrian routing")+
-    ") — real walking "+
-    fmtDist(realM)+" in total, ~"+Math.max(1,Math.round(mins))+" min";
-  if(realM-straightM>=100)
-    text+="; the card's "+fmtDist(straightM)+" was a straight-line "+
-      "estimate, so allow this longer figure";
-  text+=".";
-  if(failed.length)
-    text+=" One stretch couldn't be routed and is shown straight-line "+
-      "only — use “Walking directions” for that part.";
-  return text;
+  var failed=opt.segments.some(function(s){
+    return s.mode==="walk"&&s.routeFailed});
+  return failed?"One walking stretch couldn't be routed along roads "+
+    "just now — its dotted line is a straight-line guide only.":"";
+}
+/* External walking directions appear only for a stretch the map
+   could not route; when the dotted line follows roads, the map and
+   step turns are the directions and no button is shown. */
+function updateWalkFallback(st){
+  var link=$("followWalkDir");
+  var seg=st.opt.segments.filter(function(s){
+    return s.mode==="walk"&&s.routeFailed})[0];
+  if(!seg){link.classList.add("hidden");return}
+  var end=seg.pts[seg.pts.length-1],name="";
+  st.opt.steps.forEach(function(s){
+    if(s.mode==="walk"&&s.alightLat!=null&&
+       hav(end[0],end[1],s.alightLat,s.alightLon)<400)name=s.alight;
+  });
+  link.href="https://www.google.com/maps/dir/?api=1&destination="+
+    end[0]+","+end[1]+"&travelmode=walking";
+  link.textContent="Walking directions"+(name?" to "+name:"")+" ↗";
+  link.classList.remove("hidden");
 }
 function enhanceFollowWalks(st){
   var walks=st.opt.segments.filter(function(s){return s.mode==="walk"});
   var note=$("followWalkNote");
-  if(!walks.length){note.textContent="";return}
+  if(!walks.length){note.textContent="";updateWalkFallback(st);return}
   var pending=walks.filter(function(s){return !s.routed&&!s.routeFailed});
   if(pending.length)
     note.textContent="Finding the walking route along roads & paths…";
   else{applyWalkRoutesToSteps(st.opt);note.textContent=walkNoteText(st.opt)}
+  updateWalkFallback(st);
   if(!pending.length)return;
   Promise.all(pending.map(routeWalkSegment)).then(function(){
     if(followState!==st)return; /* user moved on / closed it */
     applyWalkRoutesToSteps(st.opt);
     note.textContent=walkNoteText(st.opt);
+    updateWalkFallback(st);
     /* rebuild with the routed geometry, staying on the same leg:
        keep the fraction travelled within that leg */
     var oldStep=currentLeg(st),frac=0;
@@ -3976,34 +4137,28 @@ function renderFollowSteps(){
 function followHud(){
   var st=followState,opt=st.opt,along=st.along||0;
   var step=currentLeg(st),prog=legProgress(st);
-  var overallPct=st.path.total?
-    Math.min(100,Math.round(along/st.path.total*100)):0;
-  /* the bar is this leg's progress; whole-route % is in the text */
+  /* the bar is this leg's progress */
   $("followBarFill").style.width=(st.arrived?100:prog.pct)+"%";
   var adv=$("followAdvance"),back=$("followBackLeg");
   if(st.arrived||!step){
     $("followNext").textContent="You've arrived — "+opt.to.name;
-    $("followMeta").textContent="Route complete · 100% of the whole route.";
-    $("followLegMeta").textContent="All "+opt.steps.length+" legs done ✓";
+    $("followMeta").textContent="Route complete.";
     adv.textContent="Arrived ✓";adv.disabled=true;
     back.disabled=false;
-    $("followDir").classList.add("hidden");
     renderFollowSteps();return;
   }
   adv.disabled=false;
   back.disabled=st.legIndex===0&&st.phase!=="ride";
-  var nextText,dirLat=null,dirLon=null,dirName="";
+  var nextText;
   if(step.mode==="walk"){
     nextText=(step.transfer?"Transfer — walk to ":"Walk to ")+step.alight+
       (opt.steps[st.legIndex+1]?
         " for the "+(opt.steps[st.legIndex+1].svc||opt.steps[st.legIndex+1].pill):"");
-    dirLat=step.alightLat;dirLon=step.alightLon;dirName=step.alight;
     adv.textContent=(st.legIndex===opt.steps.length-1?
       "I've arrived at ":"I'm at ")+step.alight+" ›";
   }else if(st.phase==="board"){
     nextText="Board "+(step.svc||step.pill)+" at "+step.board+
       " towards "+(step.towards||step.alight);
-    dirLat=step.boardLat;dirLon=step.boardLon;dirName=step.board;
     adv.textContent="I'm on board ›";
   }else if(prog.nextStop&&prog.stopsLeft<=1){
     nextText="Get ready — get down at "+step.alight+" (next stop)";
@@ -4015,25 +4170,24 @@ function followHud(){
     adv.textContent="I got down at "+step.alight+" ›";
   }
   $("followNext").textContent=nextText;
-  $("followLegMeta").textContent="Leg "+(st.legIndex+1)+" of "+
-    opt.steps.length+" · "+(step.mode==="walk"?(step.transfer?"transfer walk":"walk"):
-      st.phase==="board"?"boarding":"on board")+" · "+prog.pct+
-    "% of this leg · "+overallPct+"% of whole route";
   var minsLeft=0;
   opt.steps.forEach(function(s,i){
     if(i<st.legIndex)return;
     if(i===st.legIndex){
       var span=Math.max(1,s.endAlong-s.startAlong);
-      minsLeft+=(s.mins||0)*(st.phase==="board"?1:
+      minsLeft+=(st.phase==="board"?(s.wait||0):0)+
+        (s.mins||0)*(st.phase==="board"?1:
         Math.max(0,Math.min(1,(s.endAlong-along)/span)));
-    }else minsLeft+=(s.mins||0);
+    }else minsLeft+=(s.mins||0)+(s.wait||0);
   });
   var meta;
   if(step.mode==="walk")
     meta=fmtDist(prog.remainingM)+" of walking left on this leg";
   else if(st.phase==="board")
-    meta="Waiting to board at "+step.board+" · ride ~"+
-      Math.max(1,Math.round(step.mins||0))+" min once on board";
+    meta="Waiting to board at "+step.board+
+      (step.wait?" · wait ~"+Math.max(1,Math.round(step.wait))+" min":"")+
+      " · ride ~"+Math.max(1,Math.round(step.mins||0))+
+      " min once on board";
   else
     meta=(prog.nextStop?"Next stop "+prog.nextStop.name+" · ":"")+
       fmtDist(prog.remainingM)+" to "+step.alight;
@@ -4043,13 +4197,6 @@ function followHud(){
   if(st.offRoute!=null&&st.offRoute>350&&!st.demo)
     meta+=" · you look "+fmtDist(st.offRoute)+" off this leg";
   $("followMeta").textContent=meta;
-  var dir=$("followDir");
-  if(dirLat!=null&&(step.mode==="walk"||st.phase==="board")){
-    dir.href="https://www.google.com/maps/dir/?api=1&destination="+
-      dirLat+","+dirLon+"&travelmode=walking";
-    dir.textContent="Walking directions to "+dirName+" ↗";
-    dir.classList.remove("hidden");
-  }else dir.classList.add("hidden");
   renderFollowSteps();
 }
 function drawFollowBuses(){
@@ -4198,10 +4345,8 @@ function followPosition(lat,lon,acc,source){
   placeFollowYou(st.lastPos);
   followHud();
   if(source==="gps"&&!st.arrived)
-    $("followNote").textContent="Following you live"+
-      (acc?" · GPS ±"+Math.round(acc)+" m":"")+
-      " — leg by leg. If GPS lags (underground metro), use the "+
-      "button above to move to the next leg yourself.";
+    $("followNote").textContent=""; /* following silently; the
+      advance button above covers GPS lag (underground metro) */
 }
 function stopFollowWatch(){
   var st=followState;if(!st)return;
@@ -4214,8 +4359,7 @@ function stopFollowWatch(){
 function startFollowGps(){
   var st=followState;if(!st)return;
   if(!window.isSecureContext){
-    $("followNote").textContent="Live following needs a secure (https) page — "+
-      "this copy isn't, so use the demo walk or the walking directions.";
+    $("followNote").textContent="Live following needs a secure (https) page.";
     return;
   }
   if(!navigator.geolocation){
@@ -4223,8 +4367,7 @@ function startFollowGps(){
       "the route and steps above still show the way.";
     return;
   }
-  $("followNote").textContent="Waiting for your location — allow access and "+
-    "your dot will move along the route.";
+  $("followNote").textContent="Waiting for your location…";
   st.watchId=navigator.geolocation.watchPosition(function(pos){
     if(!followState||followState.demo)return;
     followPosition(pos.coords.latitude,pos.coords.longitude,
@@ -4302,16 +4445,18 @@ function openFollow(idx){
     (m.changes!=null?'<span class="sep"></span><span>'+
       (m.changes?m.changes+' change'+(m.changes>1?'s':''):'No changes')+
       '</span>':"")+'</div>'+
-    (m.strip?'<div class="live-strip">'+ICON.signal+'<span>'+m.strip+
-      '</span></div>':"");
+    (m.strip?'<div class="live-strip"'+(m.liveInfo?
+      ' data-live-strip="'+esc(m.liveInfo.base)+'" data-board="'+
+      esc(m.liveInfo.board)+'" data-alight="'+esc(m.liveInfo.alight)+
+      '" data-every="'+esc(m.liveInfo.every)+'"':"")+'>'+
+      ICON.signal+'<span>'+m.strip+'</span></div>':"");
   $("followSub").textContent=opt.from.name+" → "+opt.to.name+
-    " · dashed = walk, solid = ride · follows you leg by leg";
+    " · dashed = walk, solid = ride";
   $("followDetail").innerHTML=opt.detailHtml||"";
   $("followDetailHead").classList.toggle("hidden",!opt.detailHtml);
   $("followStops").innerHTML=followStopsHtml(opt);
   showSheetTab(false);
   document.querySelector(".follow-sheet").scrollTop=0;
-  $("followDemo").textContent="Demo walk";
   setFollowMe(true);
   $("followView").classList.remove("hidden");
   document.body.classList.add("sheet-open");
@@ -4367,71 +4512,6 @@ $("followAdvance").addEventListener("click",function(){
 $("followBackLeg").addEventListener("click",function(){
   if(followState)backLeg(followState);
 });
-$("followDemo").addEventListener("click",function(){
-  var st=followState;if(!st)return;
-  if(st.demo){
-    st.demo=false;
-    if(st.demoTimer)cancelAnimationFrame(st.demoTimer);
-    st.demoTimer=null;
-    $("followDemo").textContent="Demo walk";
-    startFollowGps();
-    return;
-  }
-  /* demo travels leg by leg from the start: each leg gets time in
-     proportion to its real minutes (min a few seconds), with a
-     pause at every boarding / get-down / transfer point so the
-     next-step text can be read as it changes */
-  st.demo=true;
-  if(st.watchId!=null&&navigator.geolocation)
-    navigator.geolocation.clearWatch(st.watchId);
-  st.watchId=null;
-  setLeg(st,0,null,0);
-  $("followDemo").textContent="Stop demo";
-  $("followNote").textContent="Demo — travelling leg by leg: walk, "+
-    "board, ride, get down, transfer. Stop the demo to follow your "+
-    "real location.";
-  var totalMins=st.opt.steps.reduce(function(a,x){return a+(x.mins||1)},0)||1;
-  var pauseUntil=0,last=performance.now();
-  function legSpeed(step){
-    var secs=Math.max(4,75*(step.mins||1)/totalMins);
-    return Math.max(5,(step.endAlong-step.startAlong)/secs);
-  }
-  function tick(now){
-    if(!followState||!followState.demo)return;
-    var dt=(now-last)/1000;last=now;
-    var step=currentLeg(st);
-    if(!step||st.arrived){
-      st.demo=false;$("followDemo").textContent="Demo walk";
-      $("followNote").textContent="Demo finished — every leg done. "+
-        "Tap Demo walk to run it again, or allow location to follow yourself.";
-      followHud();return;
-    }
-    if(now<pauseUntil){st.demoTimer=requestAnimationFrame(tick);return}
-    if(step.mode!=="walk"&&st.phase==="board"){
-      /* dwell at the stop, then board */
-      pauseUntil=now+1400;
-      st.phase="ride";followHud();
-      st.demoTimer=requestAnimationFrame(tick);return;
-    }
-    var along=(st.along||step.startAlong)+legSpeed(step)*dt;
-    if(along>=step.endAlong){
-      var endP=followPointAt(st.path,step.endAlong);
-      st.along=step.endAlong;
-      followPosition(endP[0],endP[1],null,"demo");
-      advanceLeg(st,"demo");
-      pauseUntil=now+1400; /* read the new leg's instruction */
-    }else{
-      var p=followPointAt(st.path,along);
-      st.along=along;
-      followPosition(p[0],p[1],null,"demo");
-    }
-    st.demoTimer=requestAnimationFrame(tick);
-  }
-  followHud();
-  st.demoTimer=requestAnimationFrame(tick);
-});
-
-
 /* ---------- stations tab ---------- */
 $("metroLines").innerHTML=METRO_LINES.map(function(L){
   return '<div class="line-head"><span class="line-bar" style="background:'+L.color+'"></span>'+
