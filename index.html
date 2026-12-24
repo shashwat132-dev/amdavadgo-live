@@ -337,6 +337,94 @@ body.sheet-open{overflow:hidden}
 @media (min-width:860px){
   #followView{border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
+
+/* ===== Stations tab: search first, then one collapsible section per
+   mode. Metro lines read top-to-bottom in station order on a coloured
+   rail (not a chip wall); long notes fold away; key facts are grids. */
+.st-search{margin:0 0 12px}
+.st-search label{display:block;font-size:.8rem;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.st-search input{width:100%;padding:13px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--card);min-height:3rem;font-size:16px;color:var(--ink)}
+.st-search input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px var(--blue-soft)}
+.st-results{margin-top:8px}
+.st-result{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:11px 13px;margin-bottom:7px;font-weight:650}
+.st-result .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.st-jump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.st-jump a{border:1px solid var(--line);background:var(--card);color:var(--navy-ink);
+  border-radius:999px;padding:8px 14px;font-size:.92rem;text-decoration:none}
+.st-section{margin:0 0 26px;scroll-margin-top:14px}
+.st-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.st-head h2{margin:0;font-size:1.3rem;letter-spacing:-.01em;color:var(--navy-ink)}
+.st-head .st-sum{color:var(--mut);font-size:.9rem;font-weight:600}
+.st-intro{color:var(--mut);font-size:.93rem;margin:0 0 12px;line-height:1.5}
+details.line-card,details.fold{border:1px solid var(--line);background:var(--card);
+  border-radius:16px;margin:0 0 10px;overflow:hidden}
+details.line-card summary,details.fold summary{list-style:none;cursor:pointer;
+  padding:14px 16px;-webkit-tap-highlight-color:transparent}
+details.line-card summary::-webkit-details-marker,
+details.fold summary::-webkit-details-marker{display:none}
+.line-summary{display:flex;align-items:center;gap:11px}
+.line-summary .line-bar{width:30px;height:7px;flex:none}
+.line-summary .ls-main{flex:1;min-width:0}
+.line-summary .ls-name{font-weight:800;font-size:1.02rem;display:block}
+.line-summary .ls-route{color:var(--mut);font-size:.88rem;display:block;margin-top:1px}
+.line-summary .ls-count{color:var(--mut);font-size:.85rem;font-weight:700;white-space:nowrap}
+.chev{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--navy);font-weight:800;transition:transform .18s ease}
+details[open]>.line-summary .chev,details[open]>summary .chev{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.line-body{padding:2px 16px 14px;border-top:1px solid var(--line)}
+.line-body .line-hours{margin:10px 0 4px}
+ol.line-stops{list-style:none;margin:6px 0 0;padding:0;position:relative}
+ol.line-stops::before{content:"";position:absolute;left:7px;top:14px;bottom:14px;
+  width:3px;border-radius:2px;background:var(--rail-color,var(--rail))}
+ol.line-stops li{position:relative}
+.line-stop{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  border:0;background:none;padding:8px 4px 8px 0;font-size:.98rem;min-height:2.6rem}
+.line-stop .stop-ring{flex:none;width:17px;height:17px;border-radius:50%;
+  background:var(--card);border:3.5px solid var(--rail-color,var(--navy));
+  position:relative;z-index:1;margin-left:0}
+.line-stop.terminus{font-weight:800}
+.line-stop.terminus .stop-ring{background:var(--rail-color,var(--navy))}
+.line-stop .stop-name{flex:1;min-width:0}
+.line-stop .stop-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.line-stop:active{background:var(--blue-soft);border-radius:10px}
+.route-list{padding:4px 16px}
+.route-list .route-row{align-items:flex-start}
+.route-num{flex:none;min-width:44px;text-align:center;background:var(--teal);
+  color:#fff;font-weight:800;font-size:.92rem;padding:4px 8px;border-radius:8px}
+.route-num.ebus-num{background:var(--green)}
+.route-num.air-num{background:var(--navy-ink)}
+.route-row .route-text{flex:1;min-width:0;line-height:1.45}
+.fold-body{padding:2px 16px 14px;border-top:1px solid var(--line)}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:560px){.st-grid{grid-template-columns:1fr 1fr;gap:0 8px}}
+.st-grid button{border:0;border-bottom:1px solid var(--line);background:none;
+  text-align:left;padding:10px 2px;font-size:.94rem;display:flex;
+  justify-content:space-between;gap:6px;align-items:center;min-width:0}
+.st-grid button span:first-child{overflow-wrap:anywhere;line-height:1.3}
+.st-grid button .chev{width:20px;height:20px;font-size:.8rem}
+.fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media (max-width:420px){.fact-grid{grid-template-columns:1fr 1fr;gap:8px}}
+.fact{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact b{display:block;font-size:1rem;color:var(--navy-ink);line-height:1.3}
+.fact span{color:var(--mut);font-size:.82rem;line-height:1.35;display:block;margin-top:2px}
+.air-card{border:1px solid var(--line);background:var(--card);border-radius:16px;
+  padding:14px 16px;margin:0 0 10px}
+.air-card h3{margin:0;font-size:1.02rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.air-card p{margin:8px 0 0;line-height:1.55;font-size:.95rem}
+.air-card .via{color:var(--mut);font-size:.9rem}
+.fare-strip{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.fare-strip span{background:var(--marigold-soft);border-radius:8px;
+  padding:5px 10px;font-weight:700;font-size:.9rem}
+.st-note{background:var(--blue-soft);border-radius:12px;padding:11px 13px;
+  font-size:.92rem;line-height:1.55;margin:12px 0 0}
+details.fold .fold-title{font-weight:750;display:flex;align-items:center;gap:10px}
+details.fold .fold-title .ls-main{flex:1}
 </style>
 </head>
 <body>
@@ -430,77 +518,162 @@ body.sheet-open{overflow:hidden}
 
   <!-- STATIONS -->
   <section id="panel-stations" class="hidden">
+    <div class="st-search">
+      <label for="stationSearch">Find a station</label>
+      <input id="stationSearch" placeholder="e.g. Kalupur, GIFT City, ISKCON…"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        enterkeyhint="search">
+      <div class="st-results" id="stationSearchResults" role="status" aria-live="polite"></div>
+    </div>
     <div id="stationDetail"></div>
-    <h2>Metro lines</h2>
-    <div id="metroLines"></div>
-    <h2>Janmarg BRTS routes</h2>
-    <div class="card" id="brtsRoutes"></div>
-    <h2>Airport BRTS — Terminal 1, Hansol</h2>
-    <div class="card" id="airportInfo">
-      <p style="margin-top:0"><b>BRTS 18</b> Maninagar ↔ Domestic Airport Terminal 1, Hansol
-      via Geeta Mandir, Kalupur, Camp Hanuman and Airport Circle — about every 15 min,
-      first bus ~06:00 from the airport / 06:03 from Maninagar, last ~22:45.
-      <b>BRTS 15</b> ISKCON Cross Road ↔ Domestic Airport Terminal 1, Hansol via
-      Bhavsar Hostel, Ramapir No Tekaro, Juna Vadaj, Gayatri Mandir and Camp Hanuman —
-      airport buses about every 30–35 min (the more frequent 15s end at RTO Circle),
-      first ~06:00, last 22:45 from the airport / 22:10 from ISKCON.</p>
-      <p><b>Limited:</b> <b>18S</b> Pragatinagar → Domestic Airport Terminal 1 via RTO Circle,
-      Naranghat, Camp Hanuman and Airport Circle — only 8 buses a day
-      (06:00, 06:12, 07:24, 08:34, 13:17, 13:43, 14:05, 14:47 from Pragatinagar).
-      <b>18E</b> Domestic Airport Terminal 1 → Shastrinagar via Airport Circle, Camp Hanuman,
-      Naranghat and RTO Circle — only 8 buses a day
-      (11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55 from the airport).</p>
-      <p style="margin-bottom:0">Airport fare <b>₹50</b>. Airport shuttles are not in the
-      open timetable feed and appear in the live GPS feed only sometimes (as route 15/18) —
-      plans use timetable estimates for them, so allow extra time before a flight and check
-      the bus board says Airport before boarding. Search “Terminal 1”, “Hansol” or “airport”
-      in the planner.</p>
-    </div>
-    <h2>BRTS stations</h2>
-    <div class="chips" id="brtsChips"></div>
-    <h2>Gandhinagar PM eBus Sewa</h2>
-    <div class="card">
-      <p style="margin-top:0">40 AC electric buses (100 sanctioned) run by GGTSL on 18 routes connecting
-      Sargasan, Pathikashram, Secretariat, Gandhinagar Railway Station, Mahatma Mandir, GIFT City, Chiloda,
-      Dahegam, Kadi, Kalol, Chandkheda, IIT Gandhinagar, Mansa and nearby towns.</p>
-      <p style="margin-bottom:6px"><b>eBus routes in the planner</b> (both directions run, and every plan type — station or place — can use them). Uncoded corridors have full stop lists from the open timetable feed; GTS-coded routes are transcribed from the published GGTSL timetable with via-point stops only, so their times are approximate:</p>
-      <div id="ebusRoutes"></div>
-      <p class="note">Still missing: GTS-14 (2 peak trips), GTS-02/09/13/16 and Mansa/Sonipur/Kotha (no published endpoints or times found), and any Oct 2026 revision changes — GGTSL intermediate stops are not published stop-by-stop. There is no eBus stop at Infocity metro in this data — the nearest is Infocity (Gh-0), ~1.1 km west; from Sector-1 metro the nearest is Gh-2, ~825 m. Live eBus positions are on the Live tab when the feed can be read here.</p>
-      <p><b>Fares by distance:</b> ₹5 under 3 km · ₹10 (3–5 km) · ₹15 (5–8 km) · ₹20 (8–14 km) ·
-      ₹25 (14–20 km) · ₹30 over 20 km. UPI/QR accepted; under-5s free.</p>
-      <p class="note">Live e-bus positions (no route labels in the open feed) are on the Live tab
-      when the feed is readable here; otherwise that tab links to the full live eBus map.
-      For route-level live tracking use the official app:
-      <a href="https://apps.apple.com/in/app/gandhinagar-city-bus/id6772067717" target="_blank" rel="noopener">Gandhinagar City Bus (iOS)</a>
-      · search “GGTSL” on Play Store for Android.
-      Official timetable: <a href="https://gandhinagarmunicipal.com/wp-content/uploads/2020/01/GTS_Greenline_Combined_Oct.html" target="_blank" rel="noopener">GMC eBus timetable</a>.</p>
-      <p><b>Hours:</b> GTS-coded routes run to their published first/last times (mostly ending 5:10–8:20 pm); the uncoded Pathikashram corridors run approx 6:00 am–9:45 pm. The planner enforces first/last eBus at the boarding stop.</p>
-      <p class="note" style="margin-bottom:0">Interchange: Chandkheda connects towards the metro's north end
-      (Vishwakarma College / Tapovan Circle) and BRTS; Mahatma Mandir and GIFT City meet the metro directly.</p>
-    </div>
-    <h2>GSRTC Pathikashram ↔ Ahmedabad</h2>
-    <div class="card" id="gsrtcInfo">
-      <p style="margin-top:0">Yes — this is a busy twin-city corridor. GSRTC buses run from
-      <b>Pathikashram (Sector 11, Gandhinagar)</b> towards Ahmedabad all day, roughly
-      <b>every 15–20 min</b> in daytime when all services are counted together
-      (184 Gandhinagar → Ahmedabad departures are listed in the timetable, many of them
-      through intercity buses, not only Pathikashram shuttles).
-      <b>First/last listed:</b> Gandhinagar → Ahmedabad ~4:30 am–11:41 pm;
-      Ahmedabad → Gandhinagar ~5:00 am–9:10 pm — the return direction ends
-      much earlier, and the planner enforces both.</p>
-      <p><b>Ahmedabad stops in the planner:</b> Geeta Mandir (main GSRTC terminus) ·
-      Paldi · Income Tax Circle · Kalupur · Ranip · ISKCON Cross Road (SG Highway side).
-      Ride about <b>50–70 min</b> depending on the stop and traffic
-      (Ranip is quicker, ~40–45 min); fare <b>≈ ₹25–50</b> by bus type
-      (ordinary / express / AC). Paldi, Income Tax, Kalupur and ISKCON are via-points
-      on <i>some</i> services only — check the bus board / ask the conductor before boarding;
-      not every Ahmedabad bus stops at each of them.</p>
-      <p style="margin-bottom:0"><b>No live GPS for these buses in this site</b> — the live feed here
-      carries Gandhinagar city eBus only, not GSRTC intercity buses, so GSRTC plans below are
-      timetable estimates. GSRTC does track its buses in its own “Track Bus” / GSRTC Live Tracking
-      app for a specific bus. External tracker (running buses with countdown/map):
-      <a href="https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus" target="_blank" rel="noopener">Ahmedabad ↔ Gandhinagar GSRTC live list &amp; timetable ↗</a>.</p>
-    </div>
+    <nav class="st-jump" aria-label="Station sections">
+      <a href="#st-metro">Metro</a><a href="#st-brts">BRTS</a>
+      <a href="#st-airport">Airport</a><a href="#st-ebus">Gandhinagar eBus</a>
+      <a href="#st-gsrtc">GSRTC</a>
+    </nav>
+
+    <section class="st-section" id="st-metro">
+      <div class="st-head"><h2>Metro</h2>
+        <span class="st-sum">4 lines · tap a line for its stations, in order</span></div>
+      <p class="st-intro">Tap any station for its map, departures and
+        Set as From / To. Badges mark interchanges with another line or mode.</p>
+      <div id="metroLines"></div>
+    </section>
+
+    <section class="st-section" id="st-brts">
+      <div class="st-head"><h2>Janmarg BRTS</h2>
+        <span class="st-sum">Ahmedabad bus routes</span></div>
+      <div class="card route-list" id="brtsRoutes" style="padding-top:6px;padding-bottom:6px"></div>
+      <details class="fold">
+        <summary><span class="fold-title"><span class="ls-main">All BRTS stations
+          <span class="note" id="brtsCount"></span></span><span class="chev">›</span></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:10px 0 4px">Alphabetical — or use the search at the top.
+            Tap a station for its map and departures.</p>
+          <div class="st-grid" id="brtsChips"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="st-section" id="st-airport">
+      <div class="st-head"><h2>Airport BRTS</h2>
+        <span class="st-sum">Terminal 1, Hansol · fare ₹50</span></div>
+      <div id="airportInfo">
+        <div class="air-card">
+          <h3><span class="route-num air-num">18</span> Maninagar ↔ Airport Terminal 1</h3>
+          <p class="via">Via Geeta Mandir, Kalupur, Camp Hanuman and Airport Circle</p>
+          <div class="fact-grid">
+            <div class="fact"><b>Every ~15 min</b><span>about, through the day</span></div>
+            <div class="fact"><b>First ~06:00</b><span>from airport · 06:03 from Maninagar</span></div>
+            <div class="fact"><b>Last ~22:45</b><span>check the bus board says Airport</span></div>
+            <div class="fact"><b>₹50</b><span>airport fare</span></div>
+          </div>
+        </div>
+        <div class="air-card">
+          <h3><span class="route-num air-num">15</span> ISKCON Cross Road ↔ Airport Terminal 1</h3>
+          <p class="via">Via Bhavsar Hostel, Ramapir No Tekaro, Juna Vadaj, Gayatri Mandir
+            and Camp Hanuman. The more frequent 15s end at RTO Circle — only some
+            continue to the airport.</p>
+          <div class="fact-grid">
+            <div class="fact"><b>Every ~30–35 min</b><span>airport buses only</span></div>
+            <div class="fact"><b>First ~06:00</b><span>from both ends, approx.</span></div>
+            <div class="fact"><b>Last 22:45</b><span>from airport · 22:10 from ISKCON</span></div>
+            <div class="fact"><b>₹50</b><span>airport fare</span></div>
+          </div>
+        </div>
+        <details class="fold">
+          <summary><span class="fold-title"><span class="ls-main">Limited airport buses — 18S &amp; 18E
+            <span class="note">8 a day each</span></span><span class="chev">›</span></span></summary>
+          <div class="fold-body">
+            <p style="margin:12px 0 0;line-height:1.6"><b>18S</b> Pragatinagar → Airport Terminal 1
+              via RTO Circle, Naranghat, Camp Hanuman and Airport Circle.
+              From Pragatinagar: 06:00, 06:12, 07:24, 08:34, 13:17, 13:43, 14:05, 14:47.</p>
+            <p style="margin:10px 0 0;line-height:1.6"><b>18E</b> Airport Terminal 1 → Shastrinagar
+              via Airport Circle, Camp Hanuman, Naranghat and RTO Circle.
+              From the airport: 11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55.</p>
+          </div>
+        </details>
+        <p class="st-note">Airport shuttles are not in the open timetable feed and appear in
+          live GPS only sometimes (as route 15/18), so plans use timetable estimates —
+          allow extra time before a flight. In the planner, search “Terminal 1”, “Hansol”
+          or “airport”.</p>
+      </div>
+    </section>
+
+    <section class="st-section" id="st-ebus">
+      <div class="st-head"><h2>Gandhinagar eBus</h2>
+        <span class="st-sum">PM eBus Sewa · GGTSL</span></div>
+      <p class="st-intro">40 AC electric buses (100 sanctioned) on 18 routes connecting
+        Sargasan, Pathikashram, Secretariat, Gandhinagar Railway Station, Mahatma Mandir,
+        GIFT City, Chiloda, Dahegam, Kadi, Kalol, Chandkheda, IIT Gandhinagar, Mansa
+        and nearby towns. Every route below runs both ways and works in the planner.</p>
+      <div class="card route-list" id="ebusRoutes" style="padding-top:6px;padding-bottom:6px"></div>
+      <div class="air-card">
+        <h3>Fares by distance</h3>
+        <div class="fare-strip">
+          <span>₹5 · under 3 km</span><span>₹10 · 3–5 km</span><span>₹15 · 5–8 km</span>
+          <span>₹20 · 8–14 km</span><span>₹25 · 14–20 km</span><span>₹30 · over 20 km</span>
+        </div>
+        <p class="via">UPI/QR accepted; under-5s free. GTS-coded routes end mostly
+          5:10–8:20 pm; the uncoded Pathikashram corridors run approx 6:00 am–9:45 pm.
+          The planner enforces first/last eBus at your boarding stop.</p>
+      </div>
+      <details class="fold">
+        <summary><span class="fold-title"><span class="ls-main">Notes, gaps &amp; official links</span>
+          <span class="chev">›</span></span></summary>
+        <div class="fold-body">
+          <p style="margin:12px 0 0;line-height:1.6">Uncoded corridors have full stop lists from
+            the open timetable feed; GTS-coded routes are transcribed from the published GGTSL
+            timetable with via-point stops only, so their times are approximate.</p>
+          <p style="margin:10px 0 0;line-height:1.6">Still missing: GTS-14 (2 peak trips),
+            GTS-02/09/13/16 and Mansa/Sonipur/Kotha (no published endpoints or times found),
+            and any Oct 2026 revision changes — GGTSL intermediate stops are not published
+            stop-by-stop. There is no eBus stop at Infocity metro in this data — the nearest
+            is Infocity (Gh-0), ~1.1 km west; from Sector-1 metro the nearest is Gh-2, ~825 m.</p>
+          <p style="margin:10px 0 0;line-height:1.6">Interchange: Chandkheda connects towards
+            the metro's north end (Vishwakarma College / Tapovan Circle) and BRTS;
+            Mahatma Mandir and GIFT City meet the metro directly.</p>
+          <p style="margin:10px 0 2px;line-height:1.6">Live e-bus positions (no route labels in
+            the open feed) are on the Live tab when the feed is readable here. For route-level
+            live tracking use the official app:
+            <a href="https://apps.apple.com/in/app/gandhinagar-city-bus/id6772067717" target="_blank" rel="noopener">Gandhinagar City Bus (iOS)</a>
+            · search “GGTSL” on Play Store for Android.
+            Official timetable: <a href="https://gandhinagarmunicipal.com/wp-content/uploads/2020/01/GTS_Greenline_Combined_Oct.html" target="_blank" rel="noopener">GMC eBus timetable</a>.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="st-section" id="st-gsrtc">
+      <div class="st-head"><h2>GSRTC</h2>
+        <span class="st-sum">Pathikashram ↔ Ahmedabad</span></div>
+      <div id="gsrtcInfo">
+        <p class="st-intro">A busy twin-city corridor from
+          <b>Pathikashram (Sector 11, Gandhinagar)</b> — many of the 184 listed
+          Gandhinagar → Ahmedabad departures are through intercity buses, not only
+          Pathikashram shuttles.</p>
+        <div class="fact-grid">
+          <div class="fact"><b>Every ~15–20 min</b><span>daytime, all services counted together</span></div>
+          <div class="fact"><b>50–70 min ride</b><span>Ranip quicker, ~40–45 min</span></div>
+          <div class="fact"><b>Gandhinagar → Ahmedabad</b><span>first ~4:30 am · last ~11:41 pm</span></div>
+          <div class="fact"><b>Ahmedabad → Gandhinagar</b><span>first ~5:00 am · last ~9:10 pm — ends much earlier</span></div>
+          <div class="fact"><b>Fare ≈ ₹25–50</b><span>by bus type: ordinary / express / AC</span></div>
+          <div class="fact"><b>No live GPS here</b><span>timetable estimate in plans</span></div>
+        </div>
+        <div class="air-card">
+          <h3>Ahmedabad stops in the planner</h3>
+          <p>Geeta Mandir (main GSRTC terminus) · Paldi · Income Tax Circle · Kalupur ·
+            Ranip · ISKCON Cross Road (SG Highway side)</p>
+          <p class="via">Paldi, Income Tax, Kalupur and ISKCON are via-points on
+            <i>some</i> services only — check the bus board / ask the conductor
+            before boarding; not every Ahmedabad bus stops at each of them.
+            The planner enforces the first/last times above in both directions.</p>
+        </div>
+        <p class="st-note">The live feed here carries Gandhinagar city eBus only, not GSRTC
+          intercity buses. GSRTC tracks its buses in its own “Track Bus” / GSRTC Live
+          Tracking app. External tracker (running buses with countdown/map):
+          <a href="https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus" target="_blank" rel="noopener">Ahmedabad ↔ Gandhinagar GSRTC live list &amp; timetable ↗</a>.</p>
+      </div>
+    </section>
   </section>
 
   <!-- LIVE -->
@@ -4513,15 +4686,36 @@ $("followBackLeg").addEventListener("click",function(){
   if(followState)backLeg(followState);
 });
 /* ---------- stations tab ---------- */
+function stationTags(name,skipLine){
+  var st=STATIONS[norm(name)];if(!st)return "";
+  var tags=[];
+  st.metro.forEach(function(m){
+    if(m!==skipLine)tags.push('<span class="tag metro">'+esc(m.replace(" Line",""))+"</span>")});
+  if(st.brts)tags.push('<span class="tag brts">BRTS</span>');
+  if(st.ebus)tags.push('<span class="tag ebus">eBus</span>');
+  if(st.gsrtc)tags.push('<span class="tag gsrtc">GSRTC</span>');
+  return tags.join("");
+}
 $("metroLines").innerHTML=METRO_LINES.map(function(L){
-  return '<div class="line-head"><span class="line-bar" style="background:'+L.color+'"></span>'+
-    esc(L.name)+' <span class="note">'+esc(L.route)+"</span></div>"+
+  return '<details class="line-card"><summary class="line-summary">'+
+    '<span class="line-bar" style="background:'+L.color+'"></span>'+
+    '<span class="ls-main"><span class="ls-name">'+esc(L.name)+'</span>'+
+    '<span class="ls-route">'+esc(L.route)+"</span></span>"+
+    '<span class="ls-count">'+L.stations.length+' stations</span>'+
+    '<span class="chev">›</span></summary>'+
+    '<div class="line-body" style="--rail-color:'+L.color+'">'+
     (L.hours?'<p class="line-hours">'+esc(L.hours)+"</p>":"")+
-    '<div class="chips">'+L.stations.map(function(s){
-      return '<button type="button" data-station="'+esc(s[0])+'">'+esc(s[0])+"</button>"}).join("")+"</div>";
+    '<ol class="line-stops">'+L.stations.map(function(s,i){
+      var term=i===0||i===L.stations.length-1;
+      return '<li><button type="button" class="line-stop'+(term?" terminus":"")+
+        '" data-station="'+esc(s[0])+'"><span class="stop-ring"></span>'+
+        '<span class="stop-name">'+esc(s[0])+"</span>"+
+        '<span class="stop-tags">'+stationTags(s[0],L.name)+"</span></button></li>"}).join("")+
+    "</ol></div></details>";
 }).join("");
 $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
-  return '<div class="route-row"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+"</span></div>"}).join("");
+  return '<div class="route-row"><span class="route-num">'+esc(r[0])+
+    '</span><span class="route-text">'+esc(r[1])+"</span></div>"}).join("");
 (function(){
   var seen={},rows=[];
   EBUS_SEQ.forEach(function(r){
@@ -4529,7 +4723,7 @@ $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
     if(r.code&&seen[key])return;
     if(!r.code&&r.id.indexOf("Pathikashram To ")!==0)return;
     seen[key]=true;
-    rows.push('<div class="route-row"><b>'+esc(r.code||"eBus")+'</b><span>'+
+    rows.push('<div class="route-row"><span class="route-num ebus-num">'+esc(r.code||"eBus")+'</span><span class="route-text">'+
       esc(r.id.replace(/^GTS-\d+[A-Z]? /,"").replace(" To "," ↔ "))+
       ' · every ~'+r.everyBase+' min'+(IS_SUNDAY?' (Sunday ~'+r.every+')':'')+
       (r.approx?' · via-point stops':'')+
@@ -4537,8 +4731,24 @@ $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
   });
   $("ebusRoutes").innerHTML=rows.join("");
 })();
-$("brtsChips").innerHTML=BRTS_STATIONS.map(function(s){
-  return '<button type="button" data-station="'+esc(s[0])+'">'+esc(s[0])+"</button>"}).join("");
+$("brtsCount").textContent="· "+BRTS_STATIONS.length+" stations";
+$("brtsChips").innerHTML=BRTS_STATIONS.slice()
+  .sort(function(a,b){return a[0].localeCompare(b[0])})
+  .map(function(s){
+    return '<button type="button" data-station="'+esc(s[0])+'"><span>'+
+      esc(s[0])+'</span><span class="chev">›</span></button>'}).join("");
+/* Station search: every mode, tap a result for its detail card above. */
+$("stationSearch").addEventListener("input",function(){
+  var q=norm(this.value),box=$("stationSearchResults");
+  if(q.length<2){box.innerHTML="";return}
+  var hits=STATION_LIST.filter(function(st){
+    return norm(st.name).indexOf(q)>-1}).slice(0,12);
+  box.innerHTML=hits.length?hits.map(function(st){
+    return '<button type="button" class="st-result" data-station="'+esc(st.name)+'">'+
+      "<span>"+esc(st.name)+'</span><span class="tags">'+
+      stationTags(st.name,null)+"</span></button>"}).join("")
+    :'<p class="note" style="margin:4px 0">No station matches “'+esc(this.value)+'”.</p>';
+});
 var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
 function showStation(name){
   var s=STATIONS[norm(name)];if(!s)return;
