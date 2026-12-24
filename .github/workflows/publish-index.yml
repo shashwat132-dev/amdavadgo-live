@@ -1,0 +1,54 @@
+name: Publish index preserving Mappls key
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer key assignment and publish index
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          placeholder = 'MAPPLS_KEY_PLACEHOLDER'
+          with open('amdavadgo-live.html', encoding='utf-8') as f:
+              new = f.read()
+          with open('index.html', encoding='utf-8') as f:
+              old = f.read()
+          assignments = re.findall(r"([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(['\"])" + placeholder + r"\2", new)
+          if not assignments:
+              sys.exit('Quoted Mappls placeholder assignment not found in amdavadgo-live.html')
+          variables = sorted({name for name, quote in assignments})
+          for name in variables:
+              match = re.search(r"\b" + re.escape(name) + r"\s*=\s*(['\"])([^'\"\r\n]+)\1", old)
+              if not match:
+                  sys.exit('Existing key assignment not found for the placeholder variable')
+              value = match.group(2)
+              if not value or value == placeholder:
+                  sys.exit('Existing key assignment is empty or still a placeholder')
+              pattern = re.compile(r"(\b" + re.escape(name) + r"\s*=\s*(['\"]))" + placeholder + r"(\2)")
+              new, count = pattern.subn(lambda m: m.group(1) + value + m.group(3), new)
+              if count == 0:
+                  sys.exit('Placeholder substitution failed')
+          if placeholder in new:
+              sys.exit('Placeholder remains after substitution')
+          with open('index.html', 'w', encoding='utf-8') as f:
+              f.write(new)
+          os.remove('amdavadgo-live.html')
+          os.remove('.github/workflows/publish-index.yml')
+          print('Published index with preserved Mappls key assignment.')
+          PY
+      - name: Commit published index
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publish index preserving Mappls key assignment'
+          git push
