@@ -2908,7 +2908,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       if(dataNote)dataNotes++;
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
         '<span class="pill walk">Walk</span><div>'+
-        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.alight)+'</b></p>'+
+        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.light)+'</b></p>'+
         '<p class="small">~'+Math.max(1,Math.round(l.mins))+' min · arrive ~'+arriveAt+
         (l.dist>2000?' · long walk — consider an auto/rickshaw for this stretch':
          l.dist>=800?' · long walk stretch':'')+'</p>'+dataNote+'</div></div>';
