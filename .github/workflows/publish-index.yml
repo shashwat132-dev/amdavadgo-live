@@ -23,18 +23,25 @@ jobs:
           print('AMTS occurrences:', html.upper().count('AMTS'))
           if 'AMTS' not in html.upper():
               raise SystemExit('AMTS directory marker not found')
-          values = re.findall(r"MAPPLS_KEY\s*=\s*['\"]([^'\"]*)['\"]", html)
+          print('Lal Darwaja occurrences:', html.count('Lal Darwaja'))
+          if 'Lal Darwaja' not in html:
+              raise SystemExit('Lal Darwaja not found in uploaded file')
+          placeholder = 'MAPPLS_KEY_PLACEHOLDER'
+          print('Mappls placeholder occurrences:', html.count(placeholder))
+          values = re.findall(r"MAPPLS_KEY\s*[:=]\s*['\"`]([^'\"`]*)['\"`]", html)
           print('MAPPLS_KEY assignment value lengths:', [len(v) for v in values])
-          print('placeholder token occurrences:', html.count('__MAPPLS_KEY__'))
-          markers = ('MAPPLS', 'YOUR', 'PLACEHOLDER', 'XXX', 'REPLACE', '<')
+          if placeholder not in html:
+              raise SystemExit('MAPPLS_KEY_PLACEHOLDER not found; not publishing')
           for v in values:
-              if len(v) >= 16 and not any(m in v.upper() for m in markers):
+              if v != placeholder:
                   raise SystemExit('non-placeholder Mappls key value present; not publishing')
-          if not values and '__MAPPLS_KEY__' not in html:
-              raise SystemExit('Mappls placeholder not found')
           pathlib.Path('index.html').write_bytes(data)
+          published = pathlib.Path('index.html').read_text(encoding='utf-8')
+          if placeholder not in published:
+              raise SystemExit('Mappls placeholder not preserved in index.html')
           src.unlink()
           print('published index bytes:', pathlib.Path('index.html').stat().st_size)
+          print('Mappls placeholder preserved in index.html')
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
