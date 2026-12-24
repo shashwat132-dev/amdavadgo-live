@@ -438,6 +438,19 @@ ol.line-stops li{position:relative}
 .amts-detail{margin-top:12px}
 .amts-detail:empty{display:none}
 .amts-detail .card{margin-bottom:10px}
+/* The AMTS answer follows the tap: searching shows it in the search
+   card, but tapping a hub / A-Z stop / route variant below moves it
+   directly under that folded list instead of jumping back up to the
+   search box at the top. */
+#amtsOutput,#amtsSearchCard{scroll-margin-top:14px}
+#amtsOutput.amts-inline{margin:0 0 10px}
+#amtsOutput.amts-inline .amts-detail{margin-top:0}
+#amtsOutput.amts-inline .amts-results:not(:empty){background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px;
+  margin:0 0 10px}
+#st-amts button.amts-selected{color:#8a5a12;font-weight:800}
+@media (prefers-color-scheme:dark){
+  #st-amts button.amts-selected{color:var(--amber)}}
 .amts-variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
   gap:8px;margin-top:10px}
 .amts-variant-grid button{border:1px solid var(--line);background:var(--bg);
@@ -461,6 +474,51 @@ ol.line-stops li{position:relative}
 .amts-stops-fold summary::-webkit-details-marker{display:none}
 .amts-stops-fold .line-body{padding:2px 0 8px;border-top:0}
 .amts-live-line{margin-top:10px}
+/* Comprehensive AMTS directory, kept folded: browse by number band or
+   stop letter, one band/letter/base open at a time — never all 804
+   variants or 2,870 stop names on screen at once. */
+.amts-chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+.amts-chip-row button{border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:8px 13px;font-weight:750;font-size:.9rem;
+  color:var(--navy-ink);min-height:2.5rem}
+.amts-chip-row button[aria-pressed="true"]{background:#8a5a12;
+  border-color:#8a5a12;color:#fff}
+.amts-letter-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));
+  gap:6px;margin:12px 0 4px}
+.amts-letter-row button{border:1px solid var(--line);background:var(--bg);
+  border-radius:10px;padding:9px 0;font-weight:800;color:var(--navy-ink);
+  min-height:2.6rem}
+.amts-letter-row button[aria-pressed="true"]{background:#8a5a12;
+  border-color:#8a5a12;color:#fff}
+details.amts-base{border-bottom:1px solid var(--line)}
+details.amts-base:last-child{border-bottom:0}
+details.amts-base>summary{display:grid;grid-template-columns:64px minmax(0,1fr) 26px;
+  gap:12px;align-items:start;padding:11px 0;cursor:pointer;list-style:none;
+  -webkit-tap-highlight-color:transparent}
+details.amts-base>summary::-webkit-details-marker{display:none}
+details.amts-base>summary .route-num{width:64px;min-width:0;padding:5px 4px;
+  margin-top:1px;font-size:.84rem;line-height:1.25;white-space:nowrap}
+.amts-variant-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;
+  align-items:start;width:100%;text-align:left;border:0;
+  border-top:1px solid var(--line);background:none;padding:10px 0 10px 8px}
+.amts-variant-row .route-num{width:96px;min-width:0;padding:5px 4px;margin-top:1px;
+  font-size:.8rem;line-height:1.25;white-space:nowrap;background:var(--amber-soft);
+  color:#8a5a12}
+@media (prefers-color-scheme:dark){
+  .amts-variant-row .route-num{color:var(--amber)}}
+.amts-window-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.amts-window-row button{border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:8px 13px;font-weight:750;font-size:.9rem;
+  color:var(--navy-ink);min-height:2.5rem}
+.amts-window-row button[aria-pressed="true"]{background:#8a5a12;
+  border-color:#8a5a12;color:#fff}
+.amts-siblings{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.amts-siblings button{border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:7px 11px;font-weight:750;font-size:.85rem;
+  color:#8a5a12;min-height:2.4rem}
+@media (prefers-color-scheme:dark){.amts-siblings button{color:var(--amber)}}
+.amts-siblings button[aria-pressed="true"]{background:#8a5a12;
+  border-color:#8a5a12;color:#fff}
 /* Selectable bus routes: the row is a summary; expanding it shows
    direction choices and that direction's stops in order. Only one
    route per list stays open (JS accordion), so it never becomes a wall. */
@@ -651,13 +709,15 @@ details.fold .fold-title .ls-main{flex:1}
 
     <section class="st-section hidden" id="st-amts">
       <div class="st-head"><h2>AMTS</h2>
-        <span class="st-sum">Ahmedabad city buses · unreliable</span></div>
-      <p class="st-intro">Search one stop or route at a time — AMTS has far too many
-        buses and stops to list here without turning this page into a mess.
-        Timetable and GPS are unreliable, so check the bus board before boarding.</p>
-      <div class="card amts-search">
+        <span class="st-sum">204 route numbers · 804 variants · unreliable</span></div>
+      <p class="st-intro">The full AMTS directory, kept tidy: search one stop or
+        bus number, or browse the folded lists below — routes by number,
+        stops A–Z, major hubs. Nothing dumps all 804 variants or 2,870 stop
+        names on you at once. Timetable and GPS are unreliable, so check the
+        bus board (number <i>and</i> destination) before boarding.</p>
+      <div class="card amts-search" id="amtsSearchCard">
         <label for="amtsSearch">Find an AMTS stop or route</label>
-        <input id="amtsSearch" placeholder="e.g. Lal Darwaja or 66/3"
+        <input id="amtsSearch" placeholder="e.g. Lal Darwaja, 66, 66/3 or Metro1"
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           enterkeyhint="search">
         <div class="amts-actions">
@@ -665,21 +725,51 @@ details.fold .fold-title .ls-main{flex:1}
           <button type="button" class="btn" id="amtsPlanToggle" aria-pressed="false">Include AMTS in planner</button>
         </div>
         <p class="amts-status" id="amtsLiveStatus" role="status" aria-live="polite">Checking live AMTS buses…</p>
-        <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type at least 2 characters. A stop shows its next-hour AMTS departures; a route number shows its variants, first/last bus and stops.</p>
-        <div class="amts-results" id="amtsResults"></div>
-        <div class="amts-detail" id="amtsDetail"></div>
+        <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.</p>
+        <div id="amtsOutput">
+          <div class="amts-results" id="amtsResults"></div>
+          <div class="amts-detail" id="amtsDetail"></div>
+        </div>
       </div>
+      <details class="fold" id="amtsBrowseRoutes">
+        <summary><span class="fold-title"><span class="ls-main">Browse routes by number
+          <span class="note">204 numbers · tap a number, then a variant</span></span><span class="chev">›</span></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:10px 0 0">Pick a number range first, so only
+            that slice is listed. Each number expands to its direction/variant
+            codes with endpoints, trips a day, stop count and first–last bus.</p>
+          <div class="amts-chip-row" id="amtsBands" role="group" aria-label="AMTS route number range"></div>
+          <div id="amtsBandList"></div>
+        </div>
+      </details>
+      <details class="fold" id="amtsBrowseStops">
+        <summary><span class="fold-title"><span class="ls-main">Browse stops A–Z
+          <span class="note">2,870 stop names · one letter at a time</span></span><span class="chev">›</span></span></summary>
+        <div class="fold-body">
+          <p class="note" style="margin:10px 0 0">Pick a letter, then a stop for its
+            departures. Same-named stops in different areas share a name here —
+            searching above shows each match with its trips a day.</p>
+          <div class="amts-letter-row" id="amtsLetters" role="group" aria-label="AMTS stop first letter"></div>
+          <div id="amtsLetterList"></div>
+        </div>
+      </details>
       <details class="fold">
         <summary><span class="fold-title"><span class="ls-main">Major AMTS hubs
           <span class="note">tap one for departures</span></span><span class="chev">›</span></span></summary>
         <div class="fold-body">
           <div class="st-grid" id="amtsHubs">
             <button type="button" data-amts-stop="Lal Darwaja"><span>Lal Darwaja</span><span class="chev">›</span></button>
-            <button type="button" data-amts-stop="Kalupur Terminus"><span>Kalupur Terminus</span><span class="chev">›</span></button>
-            <button type="button" data-amts-stop="Maninagar"><span>Maninagar</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Sarangpur"><span>Sarangpur</span><span class="chev">›</span></button>
             <button type="button" data-amts-stop="Income Tax Office"><span>Income Tax Office</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Kalupur Terminus"><span>Kalupur Terminus</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Paldi"><span>Paldi</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="RTO Circle"><span>RTO Circle</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Maninagar"><span>Maninagar</span><span class="chev">›</span></button>
             <button type="button" data-amts-stop="Vasna"><span>Vasna</span><span class="chev">›</span></button>
             <button type="button" data-amts-stop="Naroda Gam"><span>Naroda Gam</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Hatkeshwar"><span>Hatkeshwar</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Gota"><span>Gota</span><span class="chev">›</span></button>
+            <button type="button" data-amts-stop="Odhav"><span>Odhav</span><span class="chev">›</span></button>
           </div>
         </div>
       </details>
@@ -690,10 +780,17 @@ details.fold .fold-title .ls-main{flex:1}
           <p style="margin:12px 0 0;line-height:1.6">AMTS stays out of travel plans unless
             you switch it on, and live AMTS buses stay behind the “AMTS only (unreliable)”
             filter on the Live tab — the default BRTS + eBus view is not flooded with them.</p>
-          <p style="margin:10px 0 0;line-height:1.6">Departures here are the weekday timetable
-            for the next hour; Sundays and holidays may run fewer buses. Route codes such as
+          <p style="margin:10px 0 0;line-height:1.6">Departures here are the weekday timetable;
+            Sundays and holidays may run fewer buses. Route codes such as
             <b>66/3-D</b> are the feed's direction/variant codes — the part before the hyphen
-            is the number to look for on the bus, and the destination matters as much as the number.</p>
+            is the number to look for on the bus, and the destination matters as much as the number.
+            <b>Metro1–Metro14, Feeder, ML1</b> and similar are AMTS metro-feeder/special
+            services in the same feed, listed under “176+ · feeder/special”.</p>
+          <p style="margin:10px 0 0;line-height:1.6">The route/stop directory was checked
+            24 Dec 2026 against the reclaim.city open GTFS feed built from AMTS's own
+            timetable (204 route numbers, 804 variants, 2,870 stop names, ~10,100 trips
+            a day); tapping a variant or stop fetches its current detail from that feed.
+            If AMTS renumbers a route, the bus board wins until the directory is refreshed.</p>
         </div>
       </details>
     </section>
@@ -2908,7 +3005,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       if(dataNote)dataNotes++;
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
         '<span class="pill walk">Walk</span><div>'+
-        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.light)+'</b></p>'+
+        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.alight)+'</b></p>'+
         '<p class="small">~'+Math.max(1,Math.round(l.mins))+' min · arrive ~'+arriveAt+
         (l.dist>2000?' · long walk — consider an auto/rickshaw for this stretch':
          l.dist>=800?' · long walk stretch':'')+'</p>'+dataNote+'</div></div>';
@@ -4078,7 +4175,7 @@ var walkRouteCache={};
    replace MAPPLS_KEY_PLACEHOLDER with the console key when
    publishing to the whitelisted domain, and Mappls walking routes
    switch on; until then every walk uses the OSM fallback. */
-var MAPPLS_KEY_PLACEHOLDER="pemnrbgdddcdllzvcxtllsntlwqxwwjybmjc";
+var MAPPLS_KEY_PLACEHOLDER="MAPPLS_KEY_PLACEHOLDER";
 var mapplsConfigured=!!MAPPLS_KEY_PLACEHOLDER&&
   MAPPLS_KEY_PLACEHOLDER!=="MAPPLS_KEY_PLACEHOLDER";
 /* Set when Mappls refuses us (bad origin, wallet empty, quota):
@@ -5038,39 +5135,157 @@ $("brtsChips").innerHTML=BRTS_STATIONS.slice()
   .map(function(s){
     return '<button type="button" data-station="'+esc(s[0])+'"><span>'+
       esc(s[0])+'</span><span class="chev">›</span></button>'}).join("");
-/* ---------- AMTS in Stations: search-first, capped, folded ----------
+/* ---------- AMTS in Stations: comprehensive, search-first, folded ----------
    The reclaim.city "amts" system is the combined Ahmedabad feed
-   (AMTS + Janmarg BRTS + Gandhinagar GTSL), so every result here is
-   filtered back down to AMTS only: BRTS variant codes (3U, 101-C)
-   and eBus route ids never masquerade as AMTS. Nothing is listed in
-   bulk — one stop or one route at a time, top departures only, long
-   stop lists folded inside the chosen route. */
+   (AMTS + Janmarg BRTS + Gandhinagar GTSL), so every live result here
+   is filtered back down to AMTS only: BRTS variant codes (3U, 101-C)
+   and eBus route ids never masquerade as AMTS.
+   The directory below is the full AMTS network checked 24 Dec 2026
+   against reclaim.city's open GTFS (built from AMTS's own timetable):
+   204 route numbers, 804 direction/variant codes, 2,870 stop names.
+   It is only ever shown one slice at a time — a number band, a stop
+   letter, or a search match — and tapping a variant/stop fetches its
+   current detail (stops in order, first/last, departures) live. */
+var AMTS_DIR="3-U|Bhadrakali Mandir - Bhadrakali Mandir|36|6|06:39|20:26\n12-D|Nenpur Gam - Maninagar|4|64|08:30|20:30\n12-U|Maninagar - Nenpur Gam|4|64|06:40|18:45\n13/1-D|Ranip Gam - Prakash Vidhyalay (Isanpur)|64|58|05:25|21:00\n13/1-D-LP|Lal Darwaja - Prakash Vidhyalay (Isanpur)|4|33|05:30|06:45\n13/1-D-RL|Ranip Gam - Lal Darwaja|4|26|22:05|23:30\n13/1-D-RV|Ranip Gam - Vadaj|25|13|11:35|23:40\n13/1-U|Prakash Vidhyalay (Isanpur) - Ranip Gam|64|58|06:00|22:25\n13/1-U-LR|Lal Darwaja - Ranip Gam|4|26|15:00|16:30\n13/1-U-PL|Prakash Vidhyalay (Isanpur) - Lal Darwaja|4|33|12:35|13:50\n13/1-U-VR|Vadaj - Ranip Gam|24|13|05:10|16:40\n14-D|Nandej-Barejadi Gam - Lal Darwaja|5|71|08:15|19:10\n14-D-DL|Devdi Gam - Lal Darwaja|1|56|07:00|07:00\n14-D-VL|Vatva Gam - Lal Darwaja|2|31|15:20|16:30\n14-U|Lal Darwaja - Nandej-Barejadi Gam|5|71|06:50|17:40\n14-U-LD|Lal Darwaja - Devdi Gam|1|56|05:55|05:55\n14-U-LV|Lal Darwaja - Vatva Gam|2|31|12:30|13:40\n14/1-D|Vatva Railway Station - Lal Darwaja|21|40|06:00|22:55\n14/1-U|Lal Darwaja - Vatva Railway Station|18|40|06:45|21:40\n14/1-U-SV|S.T. Stand - Vatva Railway Station|3|34|05:25|07:05\n14sh-D|Ropda Gam - Lal Darwaja|5|48|06:35|20:05\n14sh-D-ML|Mahalakshmi Talav - Lal Darwaja|1|33|14:35|14:35\n14sh-D-NL|Nirmal Saroavar Bunglows - Lal Darwaja|42|43|06:15|23:00\n14sh-U|Lal Darwaja - Ropda Gam|4|48|08:15|18:50\n14sh-U-GR|Geeta Mandir (BRT) - Ropda Gam|1|42|05:35|05:35\n14sh-U-LM|Lal Darwaja - Mahalakshmi Talav (Vatva)|1|33|13:30|13:30\n14sh-U-LN|Lal Darwaja - Nirmal Saroavar Bunglows|42|43|05:15|21:55\n15-D|Chosar Gam - Maninagar|32|45|06:15|21:50\n15-U|Maninagar - Chosar Gam|32|45|05:30|21:00\n15/1-D|Vinobabhavenagar - Maninagar|7|31|06:15|18:20\n15/1-U|Maninagar - Vinobabhavenagar|7|31|05:30|17:30\n15/3-D|Khatraj (Panchvati circle) - Maninagar|16|62|07:55|22:30\n15/3-U|Maninagar - Khatraj (Panchvati circle)|16|62|06:15|20:50\n15/3sh-D|Virol Darwaja (Mahemdavad) - Maninagar|8|66|07:10|21:30\n15/3sh-U|Maninagar - Virol Darwaja (Mahemdavad)|8|66|05:45|19:40\n16-D|Karai Gam - Vatva Railway Station|18|111|06:20|17:35\n16-D-KS|Karai Gam - Sarangpur|5|65|18:00|20:50\n16-D-SM|Someshwar Mahadev - Maninagar|8|71|06:40|20:05\n16-D-SV|Sarangpur - Vatva Railway Station|4|47|05:20|07:20\n16-U|Vatva Railway Station - Karai Gam|18|114|06:15|18:30\n16-U-MS|Maninagar - Someshwar Mahadev|4|73|09:05|18:15\n16-U-MaS|Maninagar - Sarangpur|4|17|12:45|22:05\n16-U-SK|Sarangpur - Karai Gam|5|66|05:20|08:10\n16-U-SS|Sarangpur - Someshwar Mahadev|4|57|05:40|15:00\n16-U-VS|Vatva Railway Station - Sarangpur|4|49|18:00|20:00\n17-D|Meghaninagar - Karnavati Chowk-4 (New Narol)|4|74|08:10|17:55\n17-D-MMt|Maninagar - Karnavati Chowk-4 (New Narol)|1|41|06:20|06:20\n17-U|Karnavati Chowk-4 (New Narol) - Meghaninagar|4|75|06:50|16:30\n17-U-MM|Karnavati Chowk-4 (New Narol) - Maninagar|1|41|19:20|19:20\n22-D|Indiranagar Vibhag-2 (Pani ni Tanki) - Tragad Gam|20|101|06:40|20:25\n22-D-IL|Indiranagar Vibhag-2 (Pani ni Tanki) - Lal Darwaja|10|36|12:25|22:55\n22-D-LT|Lal Darwaja - Tragad Gam|5|66|05:30|08:00\n22-D-VT|Vadaj - Tragad Gam|5|51|13:30|16:10\n22-U|Tragad Gam - Indiranagar Vibhag-2 (Pani ni Tanki)|20|101|06:30|20:20\n22-U-LI|Lal Darwaja - Indiranagar Vibhag-2 (Pani ni Tanki)|10|36|05:50|16:05\n22-U-TV|Tragad Gam - Vadaj|10|51|12:00|23:00\n22/1-D|Bidaj Gam - Lal Darwaja|16|66|07:00|22:05\n22/1-D-BL|Bareja Eye Hospital - Lal Darwaja|40|60|06:40|22:35\n22/1-U|Lal Darwaja - Bidaj Gam|16|66|05:40|20:25\n22/1-U-LBa|Lal Darwaja - Bareja Eye Hospital|40|60|05:20|21:00\n22sh-D|Indiranagar Vibhag-2 - Lal Darwaja|6|36|06:15|23:10\n22sh-U|Lal Darwaja - Indiranagar Vibhag-2|6|36|05:25|22:10\n23-D|Lambha Gam - Maninagar|6|41|08:55|19:15\n23-U|Maninagar - Lambha Gam|6|41|08:10|18:15\n28-D|Lambha Gam - Meghaninagar|32|52|07:15|22:00\n28-D-PM|P&T Quarters (Shahalam) - Meghaninagar|4|31|05:40|08:10\n28-D-SM|Sarangpur - Meghaninagar|12|22|12:55|23:25\n28-U|Meghaninagar - Lambha Gam|32|53|05:55|20:55\n28-U-MS|Meghaninagar - Sarangpur|16|22|12:00|23:25\n28sh-D|Indiranagar Vibhag-2 (Pani ni Tanki) - Sarangpur|18|37|06:35|22:20\n28sh-U|Sarangpur - Indiranagar Vibhag-2 (Pani ni Tanki)|18|37|05:45|21:10\n29-D|Devimata Mandir - Sarangpur|6|42|07:55|21:40\n29-U|Sarangpur - Devimata Mandir|6|42|07:00|20:25\n30-D|Karnavati Chowk-4 (New Narol) - Maninagar|13|46|06:20|20:20\n30-D-KI|Karnavati Chowk-4 (New Narol) - Isanpur|3|33|13:30|22:10\n30-U|Maninagar - Karnavati Chowk-4 (New Narol)|16|44|05:40|21:25\n30/3-D|Dev Residency - Dani Limda Gam|3|63|08:40|16:20\n30/3-D-SV|Dev Residency - Paldi|1|52|19:40|19:40\n30/3-U|Dani Limda Gam - Dev Residency|4|64|07:10|18:05\n31-D|Meghaninagar - Sarkhej Gam|54|54|06:00|21:30\n31-D-MS|Meghaninagar - Lal Darwaja|12|23|10:25|21:10\n31-D-SbS|Lal Darwaja - Sarkhej Gam|6|32|05:30|08:10\n31-U|Sarkhej Gam - Meghaninagar|57|54|06:10|22:50\n31-U-SM|Lal Darwaja - Meghaninagar|9|22|05:55|14:45\n31-U-SS|Sarkhej Gam - Lal Darwaja|3|33|18:30|21:10\n31/1-D|Aradhna Residency(Fatehwadi Kenal) - Lal Darwaja|7|32|07:05|19:00\n31/1-U|Lal Darwaja - Aradhana Residency(Fatehwadi Kenal)|7|32|06:25|18:05\n31/4-D|Kasindra Gam - Lal Darwaja|16|60|07:00|22:30\n31/4-U|Lal Darwaja - Kasindra Gam|16|59|05:30|20:50\n31/4sh-D|Bakrol Gam - Lal Darwaja|5|49|06:55|18:35\n31/4sh-U|Lal Darwaja - Bakrol Gam|4|48|08:00|17:10\n31/4sh-U-BB|Paldi - Bakrol Gam|1|40|06:05|06:05\n31/5-D|Hirapur (Sanand) MSME Park (Towards Gujarat Geeta) - Lal Darwaja|2|92|17:15|18:30\n31/5-D-HV|Hirapur (Sanand) MSME Park (Towards Gujarat Geeta) - Vadnagar Patiya|8|26|08:20|16:35\n31/5-D-ML|Motipura Chokdi(Sanand) - Lal Darwaja|18|78|06:50|19:50\n31/5-D-VL|Vadnagar Patiya - Lal Darwaja|48|67|06:35|22:30\n31/5-U|Lal Darwaja - Hirapur (Sanand) MSME Park (Towards Medha Gam)|2|89|06:20|07:40\n31/5-U-LM|Lal Darwaja - Motipura Chokdi(Sanand)|18|75|05:20|17:40\n31/5-U-LV|Lal Darwaja - Vadnagar Patiya|48|64|05:10|21:15\n31/5-U-VH|Vadnagar Patiya - Hirapur (Sanand) MSME Park (Towards Medha Gam)|8|26|09:15|17:35\n32-D|Nigam Society - Ambedkarnagar|12|71|08:05|17:40\n32-D-LA|Lal Darwaja - Ambedkarnagar|4|31|06:15|08:15\n32-D-NL|Nigam Society - Lal Darwaja|4|41|18:45|21:10\n32-U|Ambedkarnagar - NIgam Society|16|66|06:45|19:25\n33-D|S.P.Ring Road (Odhav Gidc) - Vasna|51|66|05:50|20:40\n33-D-BV|Bapunagar - Vasna|3|48|14:20|15:40\n33-D-LV|Lal Darwaja - Vasna|14|25|05:30|16:40\n33-D-MLa|S.P.Ring Road (Odhav Gidc) - Lal Darwaja|14|42|11:55|23:20\n33-D-SB|S.P.Ring Road (Odhav Gidc) - Bapunagar|6|19|12:35|23:00\n33-U|Vasna - S.P.Ring Road (Odhav Gidc)|54|69|06:00|21:30\n33-U-BS|Bapunagar - S.P.Ring Road (Odhav Gidc)|3|19|05:30|06:35\n33-U-LS|Lal Darwaja - S.P.Ring Road (Odhav Gidc)|14|43|05:20|15:40\n33-U-VL|Vasna - Lal Darwaja|14|27|12:10|22:35\n33/1sh-D-LV|Lal Darwaja - Vaishali Township|9|25|08:15|20:25\n33/1sh-U-VL|Vaishali Township - Lal Darwaja|9|26|08:57|21:11\n34/3-D|Adani Vidyavihar - Lal Darwaja|6|42|07:10|18:55\n34/3-U|Lal Darwaja - Adani Vidyavihar|6|41|06:25|17:45\n34/4-D|Ambedkarnagar - Lal Darwaja|42|31|06:15|21:25\n34/4-D-JL|Jivraj Park - Lal Darwaja|2|23|19:40|20:00\n34/4-U|Lal Darwaja - Ambedkarnagar|42|30|05:30|20:40\n34/4-U-LJ|Lal Darwaja - Jivraj Park|2|22|06:45|07:05\n34/5-D|Meghaninagar - Ambedkarnagar|28|56|06:25|19:10\n34/5-D-KA|Kalapinagar - Ambedkarnagar|7|53|07:45|11:15\n34/5-D-LA|Lal Darwaja - Ambedkarnagar|5|30|06:00|07:35\n34/5-D-ML|Meghaninagar - Lal Darwaja|5|29|19:00|20:40\n34/5-U|Ambedkarnagar - Meghaninagar|31|56|06:25|19:20\n34/5-U-AK|Ambedkarnagar - Kalapinagar|6|53|07:15|10:00\n34/5-U-AL|Ambedkarnagar - Lal Darwaja|3|30|19:10|20:25\n34/5-U-LK|Lal Darwaja - Kalapinagar|1|24|07:20|07:20\n34/5-U-LM|Lal Darwaja - Meghaninagar|2|27|06:00|06:35\n35-D|Dhedhal Cross Road (Bavla) - Lal Darwaja|6|78|07:15|18:50\n35-D-BL|Bavla - Lal Darwaja|60|75|06:36|22:41\n35-D-RL|Rajoda Patiya - Lal Darwaja|5|69|07:35|09:50\n35-D-SL|Sanathal Cross Road - Lal Darwaja|3|37|19:10|19:55\n35-D-UL|Sarkhej-Bavla Circle (Ujala Hotel) - Lal Darwaja|9|33|18:35|21:35\n35-U|Lal Darwaja - Dhedhal Cross Road (Bavla)|6|78|05:40|16:50\n35-U-LB|Lal Darwaja - Bavla|60|75|05:10|21:20\n35-U-LR|Lal Darwaja - Rajoda Patiya|5|69|06:00|08:00\n35-U-LS|Lal Darwaja - Sanathal Cross Road|3|37|06:25|07:05\n35-U-LU|Lal Darwaja - Sarkhej-Bavla Circle (Ujala Hotel)|9|33|05:50|08:40\n36/1-D|Sarkhej Roza - Sarangpur|6|37|06:50|18:20\n36/1-U|Sarangpur - Sarkhej Roza|6|37|06:00|17:10\n37/4-D|Ambedkarnagar - Sarangpur|8|32|06:40|20:40\n37/4-U|Sarangpur - Ambedkarnagar|8|32|05:55|19:50\n37sh-D|Bapunagar - Vasna|6|40|06:35|19:45\n37sh-D-BL|Bapunagar - Lal Darwaja|1|24|13:00|13:00\n37sh-U|Vasna - Bapunagar|5|41|07:25|17:50\n37sh-U-LB|Lal Darwaja - Bapunagar|2|25|06:05|14:00\n37sh-U-VL|Vasna - Lal Darwaja|1|17|21:05|21:05\n38sh-D|Lal Darwaja - Gyaspur Gam|8|25|05:30|20:20\n38sh-U|Gyaspur Gam - Lal Darwaja|8|25|06:10|21:10\n39/3-D|Ambedkarnagar - Bhakti Circle|4|71|08:00|17:15\n39/3-D-AS|Ambedkarnagar - Sarangpur|4|33|12:10|21:15\n39/3-D-SK|Sarangpur - Bhakti Circle|4|39|06:00|14:30\n39/3-U|Bhakti Circle - Ambedkarnagar|8|70|06:40|19:30\n40-D|Meda-Adraj Gam - Vadaj|6|65|07:35|20:15\n40-U|Vadaj - Meda-Adraj Gam|6|65|05:55|18:30\n40/1-D|Vinobabhavenagar - Iskon Mandir|28|87|06:10|19:45\n40/1-D-MI|Maninagar - Iskon Mandir|15|48|05:30|15:55\n40/1-D-VM|Vinobabhavenagar - Maninagar|17|40|12:05|22:20\n40/1-D-VaM|Vatva Railway Station - Maninagar|4|21|20:55|22:50\n40/1-U|Iskon Mandir - Vinobabhavenagar|30|87|06:20|19:45\n40/1-U-IM|Iskon Mandir - Maninagar|13|48|11:30|22:10\n40/1-U-MV|Maninagar - Vinobabhavenagar|15|40|05:25|16:00\n40/1-U-MVa|Maninagar - Vatva Railway Station|5|21|20:05|22:15\n40/2-D|Bavla - Ranip Gam|14|99|08:45|21:10\n40/2-D-BN|Bavla - Nava Vadaj|6|89|08:10|20:35\n40/2-D-IN|Iskon Mandir - Nava Vadaj|4|29|18:20|20:40\n40/2-D-IR|Iskon Mandir - Ranip Gam|1|39|16:50|16:50\n40/2-U|Ranip Gam - Bavla|16|96|05:50|18:20\n40/2-U-NB|Nava Vadaj - Bavla|4|85|11:50|14:50\n40/2-U-NI|Nava Vadaj - Iskon Mandir|1|29|15:30|15:30\n40/2-U-RI|Ranip Gam - Iskon Mandir|4|40|17:10|19:25\n40/3-D|Gayatri Vidyalay - Ambedkarnagar|25|50|06:10|19:00\n40/3-U|Ambedkarnagar - Gayatri Vidyalay|25|50|07:10|20:20\n42-D|Shilaj Gam - Nigam Society|9|88|07:15|17:15\n42-D-LN|Lal Darwaja - Nigam Society|1|38|06:35|06:35\n42-D-PM|Shilaj Gam - Lal Darwaja|2|51|19:00|20:00\n42-D-SL|Sindhu Bhavan - Lal Darwaja|2|39|20:05|20:15\n42-U|Nigam Society - Shilaj Gam|9|84|07:15|18:15\n42-U-LS|Lal Darwaja - Shilaj Gam|2|47|06:30|07:20\n42-U-NL|Nigam Society - Lal Darwaja|1|38|19:05|19:05\n43-D|Ambli Cross Road - Lal Darwaja|6|45|06:55|18:55\n43-U|Lal Darwaja - Ambli Cross Road|5|44|07:50|17:45\n43-U-VT|Vastrapur - Ambli Cross Road|1|22|06:30|06:30\n45-D|Shela Gam - Lal Darwaja|12|57|06:55|20:00\n45-D-AL|Anandnagar (Madhur Hall) - Lal Darwaja|3|35|12:45|15:45\n45-U|Lal Darwaja - Shela Gam|12|56|05:55|18:45\n45-U-LA|Lal Darwaja - Anandnagar (Madhur Hall)|3|34|12:00|14:55\n45/1-D|Shela Gam - Thaltej Metro Station|56|31|06:50|22:00\n45/1-U|Thaltej Metro Station - Shela Gam|56|30|06:10|21:00\n49-D|Ghuma Gam - Odhav Panjarapol|14|81|06:40|20:00\n49-D-GS|Vakil Bridge - Sarangpur|4|38|12:40|14:45\n49-D-GhS|Ghuma Gam - Sarangpur|6|48|12:35|21:35\n49-D-SA|Sarangpur - Odhav Panjarapol|10|34|05:55|15:00\n49-D-VP|Vakil Bridge - Odhav Panjarapol|16|71|08:15|22:05\n49-U|Odhav Panjarapol - Ghuma Gam|12|82|06:30|19:30\n49-U-AS|Odhav Panjarapol - Sarangpur|10|34|12:20|23:35\n49-U-GhS|Sarangpur - Ghuma Gam|8|49|05:40|16:40\n49-U-PV|Odhav Panjarapol - Vakil Bridge|18|72|06:50|20:35\n49-U-SG|Sarangpur - Vakil Bridge|2|39|14:15|14:55\n49/1-D|Jodhpur Gam - Sarangpur|9|29|06:45|21:30\n49/1-U|Sarangpur - Jodhpur Gam|8|30|07:25|20:35\n49/2-D|L.D.Engineering College BRT - Nirant Chokdi|15|57|05:20|19:45\n49/2-D-GS|L.D.Engineering College BRT - Sarangpur|10|18|12:05|23:05\n49/2-D-SA|Sarangpur - Nirant Chokdi|5|40|13:30|16:10\n49/2-U|Nirant Chokdi - L.D.Engineering College BRT|20|58|06:30|21:25\n49sh-D|Krishna Shelbi Hospital (Ghuma) - Sarangpur|5|52|06:00|20:05\n49sh-D-IsS|Iskcon mandir BRT - Sarangpur|1|32|14:30|14:30\n49sh-U|Sarangpur - Krishna Shelbi Hospital (Ghuma)|4|52|07:15|18:40\n49sh-U-SI|Sarangpur - Iskcon mandir BRT|1|32|13:40|13:40\n49sh-U-SK|Shivranjni Society - Krishna Shelbi Hospital (Ghuma)|1|27|05:30|05:30\n50-D|Naroda - Ghuma Gam|8|85|06:40|20:05\n50-D-IG|Income Tax Office - Ghuma Gam|10|44|05:20|14:50\n50-D-MG|Meghaninagar - Ghuma Gam|42|68|06:00|21:10\n50-D-MI|Meghaninagar - Income Tax Office|10|25|12:00|21:55\n50-D-NI|Naroda - Iskcon Cross Road BRT|8|67|06:10|22:00\n50-U|Ghuma Gam - Naroda|8|85|08:25|22:00\n50-U-GI|Ghuma Gam - Income Tax Office|8|44|12:00|21:50\n50-U-GM|Ghuma Gam - Meghaninagar|44|68|06:10|22:30\n50-U-IM|Income Tax Office - Meghaninagar|8|25|05:25|15:20\n50-U-IN|Iskcon Cross Road BRT - Naroda|8|67|07:35|23:10\n51/1-D|Medha Gam - Lal Darwaja|1|80|18:30|18:30\n51/1-D-MS|Medha Gam (Towards GEB Medha) - Sanand Cross Road|7|16|08:45|17:40\n51/1-U|Lal Darwaja - Medha Gam|1|81|07:00|07:00\n51/1-U-SM|Sanand Cross Road - Medha Gam (Towards Zion Nest)|7|16|09:25|18:05\n51Ri-D|Rancharda Gam - Lal Darwaja|3|52|08:45|17:15\n51Ri-D-T|Shilaj Gam - Lal Darwaja|1|39|20:05|20:05\n51Ri-U|Lal Darwaja - Rancharda Gam|3|50|07:35|15:20\n51Ri-U-T|Lal Darwaja - Shilaj Gam|1|37|19:00|19:00\n51T-D|Thol Gam (Saradar Chowk) - Lal Darwaja|44|70|06:25|22:35\n51T-D-TL|Thaltej Metro Station - Lal Darwaja|11|26|19:10|23:00\n51T-U|Lal Darwaja - Thol Gam (Saradar Chowk)|44|68|05:10|21:10\n51T-U-LT|Lal Darwaja - Thaltej Metro Station|13|24|05:40|08:00\n51sh-D|Rancharda Gam - Lal Darwaja|3|50|14:45|16:15\n51sh-D-SL|Shilaj Gam - Lal Darwaja|18|39|06:15|21:40\n51sh-D-TL|Thaltej Metro Station - Lal Darwaja|6|26|19:20|19:45\n51sh-U|Lal Darwaja - Rancharda Gam|3|48|13:20|14:50\n51sh-U-LS|Lal Darwaja - Shilaj Gam|18|37|05:20|20:30\n52-D|Thol Gam(Sardar Chowk) - Ranip Gam|3|76|08:05|17:45\n52-U|Ranip Gam - Thol Gam(SardarChowk)|3|76|06:30|15:30\n52/2-D|Sattadhar Society - Maninagar|40|56|06:20|22:45\n52/2-D-GM|Gujarat University - Maninagar|10|36|06:25|14:05\n52/2-U|Maninagar - Sattadhar Society|40|59|05:15|21:15\n52/2-U-MG|Maninagar - Gujarat University|10|39|05:35|13:15\n53-D|Thol Gam (Saradar Chowk) - Lal Darwaja|32|71|06:50|21:55\n53-U|Lal Darwaja - Thol Gam (Saradar Chowk)|32|70|05:30|20:20\n54-D|Vaishnavdevi Circle - Lal Darwaja|18|50|07:15|22:20\n54-U|Lal Darwaja - Vaishnavdevi Circle|18|49|06:20|21:10\n55-D|Arvind Polycoat (Khatraj) - Lal Darwaja|24|64|06:50|22:30\n55-U|Lal Darwaja - Arvind Polycoat (Khatraj)|24|64|05:20|20:55\n56-D|Antariksh Colony (Joitaramno Kuvo) - Sitarambapa Chowk (Gopal Chowk)|28|81|08:15|20:40\n56-D-AL|Antariksh Colony (Joitaramno Kuvo) - Lal Darwaja|2|43|17:50|20:55\n56-D-GS|Gujarat University - Sitarambapa Chowk (Gopal Chowk)|2|57|05:45|08:25\n56-U|Sitarambapa Chowk (Gopal Chowk) - Antariksh Colony (Joitaramno Kuvo)|30|80|06:30|19:05\n56/1-D|Gujarat University - Sardar Party Plot (S.P.Ring Road)|6|71|07:50|17:50\n56/1-D-SB|Mahavirnagar - Sardar Party Plot (S.P.Ring Road)|2|23|06:00|07:00\n56/1-U|Sardar Party Plot (S.P.Ring Road) - Gujarat University|6|70|06:30|16:00\n56/1-U-BS|Sardar Party Plot (S.P.Ring Road) - Kalupur Terminus|2|41|18:40|19:40\n58-D|Kush Society (New Naroda) - Govardhan party plot|34|85|06:20|21:05\n58-D-KS|Kush Society (New Naroda) - Sarangpur|17|45|11:50|22:50\n58-D-SG|Sarangpur - Govardhan party plot|17|41|05:20|17:00\n58-U|Govardhan party plot - Kush Society (New Naroda)|34|85|06:20|20:35\n58-U-GS|Govardhan party plot - Sarangpur|17|40|11:50|23:10\n58-U-SKS|Sarangpur - Kush Society (New Naroda)|17|46|05:20|16:30\n60sh-D|Bhagwat Bungalowz (South Bopal) - Lal Darwaja|4|59|07:25|18:10\n60sh-U|Lal Darwaja - Bhagwat Bungalowz (South Bopal)|4|59|06:10|16:30\n63-D|Ramdev Masala(Gujarat High Court) - Lal Darwaja|6|38|08:20|19:35\n63-U|Lal Darwaja - Ramdev Masala(Gujarat High Court)|6|37|07:40|18:25\n63-U-LU|Lal Darwaja - Usmanpura|1|11|20:40|20:40\n63/1-D|Lilapur Gam - Lal Darwaja|3|65|07:55|18:40\n63/1-U|Lal Darwaja - Lilapur Gam|2|65|09:35|17:00\n63/1-U-VL|Vadaj - Lilapur Gam|1|50|06:40|06:40\n64-D|Ramdev Masala(Gujarat High Court) - Lal Darwaja|48|36|06:25|22:30\n64-U|Lal Darwaja - Ramdev Masala(Gujarat High Court)|48|36|05:25|21:20\n64/1-D|Jaspur Gam - Lal Darwaja|4|59|07:00|19:50\n64/1-U|Lal Darwaja - Jaspur Gam|4|58|05:40|18:00\n64/2-D|Krushna Yaan (Godrej Garden City) - Lal Darwaja|15|53|06:30|17:55\n64/2-D-KV|Krushna Yaan (Godrej Garden City) - Vadaj|3|41|18:50|20:15\n64/2-U|Lal Darwaja - Krushna Yaan (Godrej Garden City)|15|53|07:30|19:10\n64/2-U-VK|Vadaj - Krushna Yaan (Godrej Garden City)|3|41|06:00|07:20\n64/3-D|Ranip Gam - Lal Darwaja|6|40|07:50|19:10\n64/3-U|Lal Darwaja - Ranip Gam|6|42|08:40|20:15\n65-D|Vasantnagar Township - Lal Darwaja|5|46|07:35|18:45\n65-U|Lal Darwaja - Vasantnagar Township|5|47|06:35|17:25\n65/1-D|Mangalmurti Apartment - Lal Darwaja|11|23|06:40|19:05\n65/1-U|Lal Darwaja - Mangalmurti Apartment|11|21|07:10|19:40\n65/2-D|Arvind Polycoat (Khatraj) - Lal Darwaja|32|54|06:35|23:00\n65/2-U|Lal Darwaja - Arvind Polycoat (Khatraj)|32|54|05:15|21:25\n66-D|Shilaj Gam - Asarva Railway Station|4|57|06:50|15:55\n66-D-SK|Shilaj Gam - Income Tax Office|1|42|18:30|18:30\n66-U|Asarva Railway Station - Shilaj Gam|5|57|05:50|17:20\n66/1-D|Shilaj Gam - Asarva Railway Station|4|53|07:10|16:30\n66/1-D-SU|Shilaj Gam - Usmanpura|1|36|19:20|19:20\n66/1-U|Asarva Railway Station - Shilaj Gam|4|54|08:25|18:00\n66/1-U-US|Usmanpura - Shilaj Gam|1|37|06:30|06:30\n66/3-D|Arvind Polycoat (Khatraj) - Naroda|66|78|06:30|22:50\n66/3-D-AM|Arvind Polycoat (Khatraj) - Memco|9|65|10:50|14:05\n66/3-D-SN|S.P.Ring Road (Paghadi Sheth Farm) - Naroda|9|60|15:30|18:50\n66/3-U|Naroda - Arvind Polycoat (Khatraj)|66|78|05:15|21:10\n66/3-U-NS|Naroda - S.P.Ring Road (Paghadi Sheth Farm)|9|60|14:00|17:15\n66/3-U-SA|Sarangpur - Arvind Polycoat (Khatraj)|9|53|05:24|08:19\n66/3sh-D-KN|Kalupur - Naroda|1|25|06:05|06:05\n66/3sh-D-MA|Moti Bhoyan Chokdi - Arvind Polycoat (Khatraj)|7|13|09:05|16:40\n66/3sh-D-MK|Moti Bhoyan Chokdi - Kalupur|1|66|17:40|17:40\n66/3sh-U|Naroda - Moti Bhoyan Chokdi|1|90|06:35|06:35\n66/3sh-U-AM|Arvind Polycoat (Khatraj) - Moti Bhoyan Chokdi|7|13|09:35|17:10\n66/4-D|Arvind Polycoat (Khatraj) - Kush Society|2|107|10:15|17:30\n66/4-U|Kush Society - Arvind Polycoat (Khatraj)|2|107|06:45|14:45\n69-D|Oganaj Circle (S.P.RingRoad) - S.P.Ring Road (Odhav Gidc)|2|75|10:20|15:45\n69-D-B-SP(O)|Bhadaj Circle (S.P.Ring Road) - S.P.Ring Road (Odhav Gidc)|12|69|07:10|17:40\n69-D-BK|Bhadaj Circle (S.P.Ring Road) - Kalupur|2|40|18:50|19:25\n69-D-KSP(O)|Kalupur - S.P.Ring Road (Odhav Gidc)|3|30|06:20|08:00\n69-D-OK|Oganaj Circle (S.P.Ring Road) - Kalupur|1|46|20:00|20:00\n69-U|S.P.Ring Road (Odhav Gidc) - Oganaj Circle (S.P.Ring Road)|3|76|08:30|18:15\n69-U-KB|Kalupur- Bhadaj Circle (S.P.Ring Road)|2|40|06:20|06:45\n69-U-SP(OG)C|S.P.Ring Road (Odhav Gidc) - Bhadaj Circle (S.P.Ring Road)|12|69|06:45|17:45\n69-U-SP(OG)K|S.P.Ring Road (Odhav Gidc) - Kalupur|2|30|19:10|19:55\n70-D|Bhakti Circle - Vagheshwari Soc(Chandlodia Rly Station)|20|84|06:40|20:45\n70-D-BC|Bhakti Circle - Civil Hospital|2|47|14:35|16:15\n70-D-BM|Bhakti Circle - Memco|2|33|12:20|13:15\n70-D-BV|Bhakti Circle - Vadaj|2|66|19:20|21:10\n70-D-CV|Civil Hospital - Vagheshwari Soc(Chandlodia Rly Station)|2|38|13:40|16:30\n70-D-NV|Naroda - Vagheshwari Soc(Chandlodia Rly Station)|2|65|05:40|06:40\n70-U|Vagheshwari Soc(Chandlodia Rly Station) - Bhakti Circle|18|81|06:50|19:30\n70-U-CB|Civil Hospital - Bhakti Circle|2|47|15:30|17:10\n70-U-CC|Vagheshwari Soc(Chandlodia Rly Station) - Civil Hospital|2|35|12:35|15:30\n70-U-CN|Vagheshwari Soc(Chandlodia Rly Station) - Naroda|4|62|18:25|22:20\n70-U-MB|Memco - Bhakti Circle|2|33|14:20|16:20\n70-U-NB|Naroda - Bhakti Circle|2|20|06:15|07:50\n70-U-VB|Vadaj - Bhakti Circle|2|66|06:00|14:00\n70-U-VV|Vagheshwari Soc(Chandlodia Rly Station) - Vadaj|2|16|13:00|21:15\n70/2-D|Kalol Police Chowki Underbridge - Vadaj|12|75|07:40|20:05\n70/2-U|Vadaj - Kalol Police Chowki Underbridge|12|75|06:00|18:15\n70/3-D|Vadnagar Patiya - Nava Vadaj|18|72|08:00|20:10\n70/3-U|Nava Vadaj - Vadnagar Patiya|18|72|06:20|18:20\n71/1-D|Vamaj Gam - Lal Darwaja|2|77|08:00|12:20\n71/1-D-VL|Vadaj - Lal Darwaja|6|16|12:10|23:15\n71/1-D-VV|Vamaj Gam - Vadaj|1|62|17:15|17:15\n71/1-U|Lal Darwaja - Vamaj Gam|2|76|10:10|15:25\n71/1-U-LV|Lal Darwaja - Vadaj|6|15|05:25|16:25\n71/1-U-VaV|Vadaj - Vamaj Gam|1|62|06:30|06:30\n71/1sh-D|Gandhinagar University - Lal Darwaja|76|64|06:00|22:55\n71/1sh-D-GV|Gandhinagar University - Vadaj|4|49|19:10|21:15\n71/1sh-U|Lal Darwaja - Gandhinagar University|76|63|05:15|21:40\n71/1sh-U-VG|Vadaj - Gandhinagar University|4|49|05:15|07:25\n71/2-D|Palsana Gam - Vadaj|12|56|07:00|21:45\n71/2-U|Vadaj - Palsana Gam|12|56|05:45|20:15\n72-D|Krushna Yaan (Godrej Garden City) - Nigam Society|43|84|06:10|20:20\n72-D-KL|Krushna Yaan (Godrej Garden City) - Lal Darwaja|10|44|12:25|22:35\n72-D-KM|Krushna Yaan (Godrej Garden City) - Maninagar|18|65|08:25|20:50\n72-D-KV|Krushna Yaan (Godrej Garden City) - Vadaj|17|30|12:05|22:05\n72-D-LM|Lal Darwaja - Maninagar|2|22|14:30|15:30\n72-D-LN|Lal Darwaja - Nigam Society|3|41|14:00|16:05\n72-D-MN|Maninagar - Nigam Society|5|20|06:00|08:20\n72-D-VM|Vadaj - Maninagar|5|36|13:20|15:20\n72-D-VN|Vadaj - Nigam Society|5|55|05:10|06:50\n72-U|Nigam Society - Krushna Yaan (Godrej Garden City)|48|89|06:00|20:15\n72-U-MK|Maninagar - Krushna Yaan (Godrej Garden City)|23|65|10:15|21:00\n72-U-MV|Maninagar - Vadaj|2|36|21:20|22:30\n72-U-NV|Nigam Society - Vadaj|8|60|12:05|22:20\n72-U-VK|Vadaj - Krushna Yaan (Godrej Garden City)|17|30|05:45|16:00\n74-D|Vatva Railway Station - Andh Kalyan Kendra(NewRanip)|12|85|06:20|19:25\n74-D-LA|Lal Darwaja - Andh Kalyan Kendra|4|36|05:55|14:50\n74-D-VL|Vatva Railway Station - Lal Darwaja|4|50|12:25|21:35\n74-U|Andh Kalyan Kendra - Vatva Railway Station|12|85|06:45|19:45\n74-U-AL|Andh Kalyan Kendra - Lal Darwaja|4|36|12:10|21:15\n74-U-LV|Lal Darwaja - Vatva Railway Station|4|50|05:30|14:30\n74/1-D|Kali Gam - Lal Darwaja|24|49|07:05|19:45\n74/1-D-KV|Kali Gam - Vadaj|4|36|19:30|21:35\n74/1-U|Lal Darwaja - Kali Gam|24|48|08:00|20:40\n74/1-U-VK|Vadaj - Kali Gam|4|36|06:35|08:30\n75-D|Chandkheda (Sarthi Bunglows) - Maninagar|32|50|06:20|21:10\n75-D-CL|Chandkheda (Sarthi Bunglows) - Vadaj|10|20|12:55|23:20\n75-D-LM|Lal Darwaja - Maninagar|6|20|06:00|15:40\n75-U|Maninagar - Chandkheda (Sarthi Bunglows)|32|54|06:25|22:00\n75-U-ML|Maninagar - Lal Darwaja|6|20|13:00|22:40\n75-U-VC|Vadaj - Chandkheda|10|24|05:45|16:20\n75sh-D|Chandkheda (Sarthi Bunglows) - Maninagar|8|52|08:35|21:45\n75sh-D-LM|Lal Darwaja - Maninagar|4|20|06:40|16:20\n75sh-U|Maninagar - Chandkheda (Sarthi Bunglows)|8|56|07:05|20:15\n75sh-U-ML|Maninagar - Lal Darwaja|4|20|13:40|23:15\n76-D|Vaishnodevi Circle(Zydus Life) - Sarangpur|15|52|06:00|19:30\n76-D-VzV|Vaishnodevi Circle(Zydus Life) - Vadaj|4|38|20:05|22:10\n76-U|Sarangpur - Vaishnodevi Circle(Zydus Life)|15|53|07:00|20:50\n76-U-VVz|Vadaj- Vaishnodevi Circle(Zydus Life)|3|38|05:30|07:10\n77-D|Vatva Railway Station - Nava Vadaj|28|67|06:30|21:40\n77-D-VV|Vatva Railway Station - Vadaj|12|60|11:35|22:30\n77-U|Nava Vadaj - Vatva Railway Station|32|67|05:55|21:00\n77-U-KV|Kalupur - Vatva Railway Station|8|48|05:30|16:20\n77-U-NK|Nava Vadaj - Kalupur|8|20|12:30|23:20\n79-D|Krushna Yaan (Godrej Garden City) - Badrinarayan Society|6|73|06:50|16:20\n79-D-CB|Chenpur Gam - Badrinarayan Society|25|66|06:20|19:25\n79-D-CK|Chenpur Gam - Kalupur|1|47|21:00|21:00\n79-D-CV|Chenpur Gam - Vadaj|1|34|22:10|22:10\n79-D-KK|Krushna Yaan (Godrej Garden City) - Kalupur|3|54|18:30|20:05\n79-D-VB|Vadaj - Badrinarayan Society|1|33|09:15|09:15\n79-D-VS|Kalupur - Badrinarayan Society|4|20|05:50|08:00\n79-U|Badrinarayan Society - Krushna Yaan (Godrej Garden City)|7|73|07:30|18:35\n79-U-BC|Badrinarayan Society - Chenpur Gam|25|66|06:20|20:35\n79-U-BVa|Badrinarayan Society - Vadaj|4|33|18:20|21:00\n79-U-VK|Vadaj - Krushna Yaan (Godrej Garden City)|2|41|06:20|07:10\n79-U-VaC|Vadaj - Chenpur Gam|2|34|05:55|08:15\n82-D|Gayatri Vidyalay - Lal Darwaja|24|30|06:30|20:45\n82-D-GV|Gayatri Vidyalay - Vadaj|3|17|19:35|22:10\n82-U|Lal Darwaja - Gayatri Vidyalay|24|29|07:10|21:30\n83-D|Chandkheda (Sarthi Bungalows) - Lal Darwaja|25|53|06:15|20:25\n83-U|Lal Darwaja - Chandkheda (Sarthi Bungalows)|25|52|07:00|21:15\n84-D|Chandkheda (Sarthi Bunglows) - Lal Darwaja|10|50|07:20|20:05\n84-U|Lal Darwaja - Chandkheda (Sarthi Bunglows)|8|54|08:30|18:45\n84-U-LJ|Lal Darwaja - Jawahar Chowk (Sabarmati)|2|29|20:05|21:20\n84/1-D|Vishwakarma Metro (S.M.S. Hospital) - Lal Darwaja|8|44|07:05|19:05\n84/1-D-RL|Rajivnagar - Lal Darwaja|2|37|15:25|16:40\n84/1-U|Lal Darwaja - Vishwakarma Metro (S.M.S. Hospital)|8|44|08:05|20:30\n84/1-U-LR|Lal Darwaja - Rajivnagar|2|37|13:20|14:40\n85/1-D|Shree Ram Chowk (New Tragad) - Lal Darwaja|4|46|06:30|16:15\n85/1-D-SC|Shree Ram Chowk (New Tragad) - Chandkheda Gam|1|16|19:25|19:25\n85/1-U|Lal Darwaja - Shree Ram Chowk (New Tragad)|4|46|07:40|17:50\n85/1-U-CS|Chandkheda Gam - Shree Ram Chowk (New Tragad)|1|16|06:10|06:10\n85sh-D|Tragad Gam - Lal Darwaja|18|48|07:15|20:10\n85sh-D-CL|Chandkheda (Sarthi Bunglows) - Lal Darwaja|3|35|12:40|20:40\n85sh-U|Lal Darwaja - Tragad Gam|18|47|06:15|20:40\n85sh-U-LC|Lal Darwaja - Chandkheda (Sarthi Bunglows)|3|34|11:30|19:30\n87-D|Amba Township Sector-5(Trimandir) - Sarangpur|3|66|07:40|16:15\n87-D-AA|Amba Township Sector-5 (Trimandir) - Acher Depo|1|28|20:00|20:00\n87-U|Sarangpur - Amba Township Sector-5(Trimandir)|3|66|09:30|18:00\n87-U-AA|Acher Depo - Amba Township Sector-5 (Trimandir)|1|28|07:00|07:00\n88-D|Nikol Kathwada Ring Road - Nava Vadaj|24|67|07:00|22:20\n88-U|Nava Vadaj - Nikol Kathwada Ring Road|24|66|05:30|20:30\n89/1-D|Amba Township Sector-5 (Trimandir) - Amba Township Sector-5 (Trimandir)|1|92|07:45|07:45\n89/1-D-AC|Amba Township Sector-5(Trimandir) - Chandkheda Gam|1|21|19:50|19:50\n89/1-D-AK|Amba Township Sector-5 (Trimandir) - Kalupur|2|66|12:30|16:00\n89/1-U|Manmohan Park - Amba Township Sector-5 (Trimandir)|1|94|09:35|09:35\n89/1-U-CA|Chandkheda Gam - Amba Township Sector-5 (Trimandir)|1|23|07:00|07:00\n89/1-U-KA|Kalupur - Amba Township Sector-5 (Trimandir)|2|68|14:00|18:00\n89/1sh-D|Amba Township(Trimandir) - Asarva Railway Station|6|73|09:00|18:35\n89/1sh-D-CA|Chandkheda Gam - Asarva Railway Station|2|52|06:40|07:40\n89/1sh-U|Asarva Railway Station - Amba Township Sector-5 (Trimandir)|6|74|07:30|16:30\n89/1sh-U-AC|Asarva Railway Station - Chandkheda Gam|2|52|19:35|20:35\n89/2-D|Ramol Gam Talav - Tragad Gam|14|73|07:15|18:45\n89/2-D-JT|Jawahar Chowk (Sabarmati) - Tragad Gam|2|16|06:50|07:50\n89/2-D-KT|Kalupur - Tragad Gam|1|39|06:30|06:30\n89/2-D-RK|Ramol Gam Talav - Kalupur|1|35|19:10|19:10\n89/2-U|Tragad Gam - Ramol Gam Talav|13|73|07:15|17:10\n89/2-U-KR|Kalupur - Ramol Gam Talav|2|35|06:35|07:35\n89/2-U-TK|Tragad Gam - Kalupur|2|39|19:00|19:30\n89/2-U-TR|Tragad Gam - RTO Circle|1|24|20:45|20:45\n89/2-U-TS|Tragad Gam - Jawahar Chowk (Sabarmati)|1|16|19:45|19:45\n89/3-D|Tragad Gam - Amraiwadi|20|60|07:15|20:15\n89/3-U|Amraiwadi - Tragad Gam|15|60|08:45|18:35\n89/3-U-AC|Amraiwadi - Chandkheda|3|48|19:50|20:50\n89/3-U-AS|Amraiwadi - Kalupur|2|18|19:20|21:50\n89/3-U-CT|Chandkheda - Tragad Gam|3|13|07:30|08:35\n89/3-U-KT|Kalupur - Tragad Gam|2|43|06:15|08:45\n89/3sh-D|Tragad Gam - Sarangpur|5|45|06:15|09:15\n89/3sh-D-CS|Chandkheda (Sarthi Bunglows) - Sarangpur|25|33|09:10|22:45\n89/3sh-U|Sarangpur - Tragad Gam|5|46|05:15|08:00\n89/3sh-U-SC|Sarangpur - Chandkheda (Sarthi Bunglows)|25|34|07:30|21:30\n90sh-D|Bhakti Circle - Tragad Gam|10|109|06:30|18:30\n90sh-D-BK|Bhakti Circle - Krushnanagar|4|29|19:35|22:20\n90sh-D-CT|Chandkheda Gam - Tragad Gam|2|16|06:10|07:00\n90sh-D-KT|Krushnanagar - Tragad Gam|8|81|08:10|13:10\n90sh-U|Tragad Gam - Bhakti Circle|10|109|12:00|20:35\n90sh-U-TK|Tragad Gam - Krushnanagar|8|80|06:30|11:20\n90sh-U-TS|Tragad Gam - Abu-Koba Cross Road|2|40|19:00|19:55\n96-D|Vatva Railway Station - Civil Hospital|32|63|06:10|22:30\n96-U|Civil Hospital - Vatva Railway Station|32|63|05:20|21:00\n101sh-D|P.D.P.U. Cross Road - Asarva Railway Station|5|46|07:00|18:40\n101sh-U|Asarva Railway Station - P.D.P.U. Cross Road|5|46|06:20|17:15\n102-D|Akshardham Mandir (Gandhinagar) - Maninagar|4|95|07:40|17:10\n102-D-AV|Akshardham Mandir (Gandhinagar) - Vadaj|4|63|12:30|22:15\n102-U|Maninagar - Akshardham Mandir (Gandhinagar)|4|94|10:15|20:00\n102-U-LA|Lal Darwaja - Akshardham Mandir (Gandhinagar)|2|74|06:10|07:40\n102-U-VA|Vadaj - Akshardham Mandir (Gandhinagar)|2|62|14:30|15:50\n103-D|Bhakti Circle - Gujarat University|14|73|06:35|19:40\n103-D-BS|Bhakti Circle-Sarangpur|4|47|20:25|23:10\n103-U|Gujarat University - Bhakti Circle|8|74|08:10|19:00\n103-U-GS|Gujarat University-Sarangpur|6|28|12:20|21:25\n103-U-SB|Sarangpur-Bhakti Circle|10|47|05:45|22:15\n105-D|Naroda Industrial Township(MuthiyaGam)-Lal Darwaja|108|40|06:05|23:10\n105-U|Lal Darwaja - Naroda Industrial Township(MuthiyaGam)|108|39|05:15|22:20\n106-U|Sarangpur - Sarangpur|6|83|06:20|19:40\n107-D|Sarangpur - Sarangpur|6|83|06:20|19:40\n109-D|Amba Township Sector-5(Trimandir) - G.E.B (Naroda)|3|79|07:25|16:30\n109-D-AN|Amba Township Sector-5 (Trimandir) - Naroda|2|63|12:25|18:45\n109-D-CN|Chandkheda Gam - G.E.B (Naroda)|2|56|08:20|16:00\n109-D-KN|Kotarpur Approach - Naroda|3|7|14:05|20:30\n109-U|G.E.B (Naroda) - Amba Township Sector-5(Trimandir)|3|79|09:15|14:30\n109-U-CA|Chandkheda Gam - Amba Township Sector-5 (Trimandir)|1|24|06:55|06:55\n109-U-GC|G.E.B (Naroda) - Chandkheda Gam|1|56|18:45|18:45\n109-U-NA|Naroda - Amba Township Sector-5(Trimandir)|1|63|17:05|17:05\n109-U-NC|Naroda - Chandkheda Gam|2|40|07:20|14:55\n109-U-NK|Naroda - Kotarpur Approach|3|7|13:50|20:15\n111/2-D|Karai Gam - Lal Darwaja|4|70|08:40|19:20\n111/2-U|Lal Darwaja - Karai Gam|4|70|07:20|17:40\n112-D|Kubernagar Bangla - Lal Darwaja|7|30|09:40|20:15\n112-D-ML|Meghaninagar - Lal Darwaja|1|20|21:50|21:50\n112-U|Lal Darwaja - Kubernagar Bangla|7|30|08:50|19:25\n112-U-LM|Lal Darwaja - Meghaninagar|1|20|21:10|21:10\n116-D|Dani Limda Gam - Civil Hospital|8|23|06:40|17:55\n116-D-DS|Dani Limda Gam - Sarangpur|1|17|19:40|19:40\n116-U|Civil Hospital - Dani Limda Gam|8|24|07:20|18:45\n117-D-NS|Navapura Gam (Gate) - Sarangpur|1|56|20:05|20:05\n117-U|Meghaninagar - Navapura Gam (Gate)|2|77|08:45|17:55\n117-U-MS|Meghaninagar - Sarangpur|1|22|12:45|12:45\n117-U-SN|Sarangpur - Navapura Gam (Gate)|2|56|05:50|13:50\n117/1-D|Miroli Gam - Sarangpur|12|54|06:40|21:40\n117/1-D-KS|Kamod Gam - Sarangpur|2|35|08:25|12:25\n117/1-U|Sarangpur - Miroli Gam|12|54|05:45|20:10\n117/1-U-KK|Sarangpur - Kamod Gam|2|35|07:40|11:35\n123-D|Sitarambapa Chowk (Gopal Chowk) - Vasna|12|52|06:15|20:55\n123-D-LV|Lal Darwaja - Vasna|3|17|13:20|15:15\n123-D-SLa|Sitarambapa Chowk (Gopal Chowk) - Lal Darwaja|3|36|11:50|13:55\n123-U|Vasna - Sitarambapa Chowk (Gopal Chowk)|12|53|07:15|19:15\n123-U-LaS|Lal Darwaja - Sitarambapa Chowk (Gopal Chowk)|3|37|05:30|07:10\n123-U-VL|Vasna - Lal Darwaja|9|17|20:15|23:40\n123/1-D|Parshwanath Township - Sarangpur|20|23|07:05|20:05\n123/1-U|Sarangpur - Parshwanath Township|20|24|06:35|19:25\n123sh-D|Sitarambapa Chowk (Gopal Chowk) - Lal Darwaja|63|36|06:00|22:25\n123sh-D-KL|Krushnanagar - Lal Darwaja|7|28|07:00|13:40\n123sh-D-SS|Sitarambapa Chowk(Gopal Chowk) - Sarangpur|3|27|21:25|23:00\n123sh-U|Lal Darwaja - Sitarambapa Chowk (Gopal Chowk)|60|37|05:45|22:10\n123sh-U-LK|Lal Darwaja - Krushnanagar|10|29|06:15|14:35\n123sh-U-SK|Sarangpur - Krushnanagar|3|20|22:05|23:35\n124-D|Engg./B.Ed.College (Vahelal) - Maninagar|4|74|09:05|16:50\n124-U|Maninagar - Engg./B.Ed.College (Vahelal)|4|72|07:30|15:20\n125-D|Karoli Gam - Lal Darwaja|16|74|06:50|20:15\n125-D-KN|Karoli Gam - Naroda|6|38|11:45|22:50\n125-D-VL|Vehlal Gam - Lal Darwaja|5|63|12:15|15:35\n125-U|Lal Darwaja - Karoli Gam|16|73|05:30|20:40\n125-U-LV|Lal Darwaja - Vehlal Gam|5|62|09:10|12:30\n125-U-NK|Naroda - Karoli Gam|6|38|05:40|16:45\n125/1-D|Dabhoda Gam - Sarangpur|8|71|10:25|21:45\n125/1-D-DN|Dabhoda Gam - Naroda|8|45|07:10|18:20\n125/1-U|Sarangpur - Dabhoda Gam|8|70|05:45|16:20\n125/1-U-ND|Naroda - Dabhoda Gam|8|45|08:55|20:15\n125/2-D|Dahegam(Bayad Circle) - Naroda|32|34|07:00|22:25\n125/2-U|Naroda - Dahegam(Bayad Circle)|32|34|05:40|20:45\n125sh-D|Vehlal Gam - Naroda|6|25|09:30|20:55\n125sh-U|Naroda - Vehlal Gam|6|25|08:30|19:50\n126-D|Sardarnagar - Sarangpur|6|38|09:40|21:30\n126-U|Sarangpur - Sardarnagar|6|39|08:50|20:40\n127-D|Bhakti Circle - Lal Darwaja|56|57|05:20|21:00\n127-D-BM|Bhakti Circle - Memco|9|35|13:00|23:30\n127-D-BS|Bhakti Circle - Sarangpur|10|48|11:35|15:00\n127-U|Lal Darwaja - Bhakti Circle|56|58|06:20|22:15\n127-U-MB|Memco - Bhakti Circle|17|35|05:10|16:50\n127-U-SB|Sarangpur - Bhakti Circle|10|49|12:30|16:00\n128-D|NarodaIndustrialTownship( MuthiyaGam )-Nigam Society|29|70|06:25|20:55\n128-D-NM|Naroda Industrial Township( MuthiyaGam ) - Memco Cross Road (BRT)|3|22|12:30|14:45\n128-D-NS|Naroda Industrial Township(MuthiyaGam) - Sarangpur|24|31|12:15|23:25\n128-D-NSr|Naroda - Sarangpur|4|22|12:05|22:50\n128-D-SN|Sarangpur - Nigam Society|15|40|05:20|16:55\n128-U|Nigam Society-NarodaIndustrialTownship( MuthiyaGam )|37|71|06:10|21:50\n128-U-MN|Memco Cross Road (BRT) - Naroda Industrial Township( MuthiyaGam )|3|22|14:25|16:45\n128-U-NS|Nigam Society - Sarangpur|7|40|12:15|22:50\n128-U-SNr|Sarangpur - Naroda Industrial Township( MuthiyaGam )|15|32|05:30|16:00\n130/4-D|Manmohan Park - Nava Vadaj|20|67|07:45|20:50\n130/4-U|Nava Vadaj - Manmohan Park|19|67|07:00|19:20\n130/4-U-NC|Nava Vadaj - Memco|1|32|20:35|20:35\n130sh-D|Lambha Gam - Naroda Industrial Township(MuthiyaGam)|56|54|06:20|21:10\n130sh-D-IN|Isanpur (BRTS) - Naroda Industrial Township(MuthiyaGam)|8|39|05:50|15:45\n130sh-D-LI|Lambha Gam - Isanpur (BRTS)|8|16|12:35|22:30\n130sh-D-LN|Lambha Gam - Naroda|8|46|12:05|22:45\n130sh-D-N|Narol Circle (BRTS) - Naroda|12|33|05:55|21:45\n130sh-D-NN|Naroda - Naroda Industrial Township(MuthiyaGam)|8|9|06:00|16:15\n130sh-U|Naroda Industrial Township(MuthiyaGam) - Lambha Gam|52|54|06:15|20:55\n130sh-U-IL|Isanpur (BRTS) - Lambha Gam|12|16|05:50|16:10\n130sh-U-NI|Naroda Industrial Township(MuthiyaGam) - Isanpur (BRTS)|12|39|12:05|22:35\n130sh-U-NL|Naroda - Lambha Gam|8|46|05:15|15:30\n130sh-U-NN|Naroda - Narol Circle (BRTS)|8|33|07:00|20:25\n130sh-U-NiN|Naroda Industrial Township(MuthiyaGam) - Naroda|8|9|12:30|22:50\n131-U|Naroda Industrial Township( MuthiyaGam ) - Naroda Industrial Township( MuthiyaGam )|12|82|06:30|20:30\n132-D|Naroda Industrial Township( MuthiyaGam ) - Naroda Industrial Township( MuthiyaGam )|12|83|06:10|20:00\n133-D|Anand Flats - Lal Darwaja|8|30|06:35|18:35\n133-U|Lal Darwaja - Anand Flats|8|31|05:55|17:45\n134/1-D|Bhakti Circle - Lal Darwaja|2|64|06:00|08:25\n134/1-D-BS|Bhakti Circle - Sarangpur|4|55|11:05|20:10\n134/1-U|Lal Darwaja - Bhakti Circle|2|64|07:05|09:45\n134/1-U-SB|Sarangpur - Bhakti Circle|4|55|05:10|18:55\n135-D|Bhakti Circle - Lal Darwaja|60|51|06:10|22:00\n135-D-BS|Bhakti Circle - Sarangpur|10|42|20:10|23:05\n135-D-KL|Khodiyar Mandir (Nikol) - Lal Darwaja|10|35|14:40|20:30\n135-D-PL|Pramukh Swaminagar(Bapunagar) - Lal Darwaja|4|24|15:10|16:45\n135-U|Lal Darwaja - Bhakti Circle|60|53|07:15|23:00\n135-U-LK|Lal Darwaja - Khodiyar Mandir (Nikol)|10|37|13:40|19:20\n135-U-LP|Lal Darwaja - Pramukh Swaminagar (Bapunagar Tollnaka)|4|26|13:15|14:50\n135-U-PR|Pramukh Swaminagar - Bhakti Circle|4|28|06:25|07:55\n135-U-SR|SARANGPUR - BHAKTI CIRCLE|10|44|05:30|07:55\n136-D|Sattadhar Society - G.E.B (Naroda)|20|104|06:40|20:00\n136-D-SN|Sarangpur - G.E.B (Naroda)|10|60|05:30|15:40\n136-D-SS|Sattadhar Society - Sarangpur|10|45|12:00|22:55\n136-U|G.E.B (Naroda) - Sattadhar Society|20|104|06:30|20:40\n136-U-NS|G.E.B (Naroda) - Sarangpur|10|59|11:50|22:10\n136-U-SS|Sarangpur - Sattadhar Society|10|44|05:42|16:33\n137M-D|Lapakaman Gam - Manmohan Park|28|71|06:20|19:35\n137M-D-BM|Bapunagar - Manmohan Park|10|14|05:30|17:05\n137M-D-KM|Kalupur - Manmohan Park|4|26|05:45|14:25\n137M-D-LB|Lapakaman Gam - Bapunagar|10|58|11:30|22:50\n137M-D-LK|Lapakaman Gam - Kalupur|4|46|12:05|20:50\n137M-D-LV|Lapakaman Gam - Vadaj|6|33|13:25|22:50\n137M-D-VM|Vadaj - Manmohan Park|6|39|06:40|16:05\n137M-U|Manmohan Park - Lapakaman Gam|44|71|05:50|21:30\n137M-U-MV|Manmohan Park - Vadaj|4|39|12:00|21:15\n137M-U-VL|Vadaj - Lapakaman Gam|4|33|05:40|14:50\n137sh-D|Ramdev Masala(Gujarat High Court) - Bapunagar|32|51|07:05|23:00\n137sh-D-VB|Vadaj - Bapunagar|11|26|05:45|17:25\n137sh-U|Bapunagar - Ramdev Masala(Gujarat High Court)|32|51|05:55|21:40\n137sh-U-BV|Bapunagar - Vadaj|11|26|08:55|21:10\n138-D|Gujarat University - Bapunagar|4|41|08:05|19:50\n138-D-GL|GUJARAT UNIVERSITY - LAL DARWAJA|1|17|13:20|13:20\n138-D-TB|Lal Darwaja - Bapunagar|2|25|06:20|14:35\n138-U|Bapunagar - Gujarat University|5|40|07:00|17:45\n138-U-BL|Bapunagar - Lal Darwaja|1|24|21:20|21:20\n138/1-D|Vadnagar Patiya - Lal Darwaja|9|87|06:30|19:10\n138/1-U|Lal Darwaja - Vadnagar Patiya|9|86|05:15|17:00\n142-D|Gujarat University - Vastral Gam|20|59|07:40|20:15\n142-D-GL|Gujarat University - Lal Darwaja|5|20|21:05|22:50\n142-D-LV|Lal Darwaja - Vastral Gam|5|40|05:40|08:25\n142-D-SS|Sarangpur - Vastral Metro Station|10|28|06:10|08:40\n142-U|Vastral Gam - Gujarat University|20|57|06:30|21:45\n142-U-LG|Lal Darwaja - Gujarat University|5|19|13:50|16:00\n142-U-SS|Vastral Metro Station - Sarangpur|9|28|19:01|21:51\n142-U-VL|Vastral Gam - Lal Darwaja|5|39|12:30|15:05\n142sh-D|Lal Darwaja - Vastral Gam|60|40|07:00|22:10\n142sh-D-SS|Sarangpur - Sukharam Mahadev|2|30|06:25|06:55\n142sh-D-SVa|Sarangpur - Vastral Gam|10|31|05:35|08:00\n142sh-U|Vastral Gam - Lal Darwaja|70|40|06:10|23:00\n142sh-U-SS|Sukharam Mahadev - Sarangpur|2|30|19:20|20:05\n143-D|Pasunj Gam - Sarangpur|4|67|07:35|22:10\n143-U|Sarangpur - Pasunj Gam|4|67|06:00|20:35\n143sh-D|Pasunj Gam - Sarangpur|4|66|06:45|20:15\n143sh-D-KS|Kubadthal Gam - Sarangpur|15|55|06:15|21:30\n143sh-U|Sarangpur - Pasunj Gam|4|66|05:20|18:35\n143sh-U-SK|Sarangpur - Kubadthal Gam|15|55|05:30|19:55\n144-D|Gujarat University - Arbudanagar|36|57|07:30|20:40\n144-D-SA|Sarangpur - Arbudanagar|9|35|05:40|08:50\n144-U|Arbudanagar - Gujarat University|36|58|06:15|19:15\n144-U-AS|Arbudanagar - Sarangpur|9|35|18:35|21:55\n144/1-D|Madhav Homes - Lal Darwaja|50|54|06:20|23:15\n144/1-D-ShL|Shitalchhaya Society - Lal Darwaja|10|36|14:20|20:30\n144/1-U|Lal Darwaja- Madhav Homes|50|54|05:20|22:25\n144/1-U-LSh|Lal Darwaja - Shitalchhaya Society|10|36|13:25|18:45\n146/1-D|Ranip Gam - Chinubhainagar|50|64|06:20|22:10\n146/1-D-AC|Ajit Mills - Chinubhainagar|8|20|05:45|16:20\n146/1-D-RV|Ranip Gam - Vadaj|15|19|12:50|22:20\n146/1-D-VC|Vadaj - Chinubhainagar|6|46|05:45|09:00\n146/1-U|Chinubhainagar - Ranip Gam|56|64|06:10|21:00\n146/1-U-CA|Chinubhainagar - Ajit Mills|8|20|12:25|23:25\n146/1-U-VR|Vadaj - Ranip Gam|5|19|13:50|17:00\n146/6-D|Arbudanagar - Sarangpur|12|19|06:55|19:30\n146/6-U|Sarangpur - Arbudanagar|12|19|06:30|19:00\n147-D|Ranchodpura Cross Road - Vadaj|5|49|08:15|19:35\n147-U|Vadaj - Ranchodpura Cross Road|5|49|07:15|18:15\n147/1-D|Silver Oak University - Vastral Gam(Metro Station)|3|75|08:00|16:30\n147/1-D-SK|Silver Oak University - Kalupur|1|33|20:05|20:05\n147/1-U|Vastral Gam(Metro Station) - Silver Oak University|3|75|09:45|18:20\n147/1-U-KS|Kalupur - Silver Oak University|1|33|07:15|07:15\n147/2-D|Vagheshwari Soc(Chandlodia Rly Station) - Swami Vivekanand Chowk(Vastral)|2|86|09:25|14:45\n147/2-D-KS|Kalupur Terminus - Swami Vivekanand Chowk(Vastral)|1|55|06:20|06:20\n147/2-D-VaK|Vagheshwari Soc(Chandlodia Rly Station) - Kalupur Terminus|1|31|19:00|19:00\n147/2-U|Swami Vivekanand Chowk(Vastral) - Vagheshwari Soc(Chandlodia Rly Station)|3|86|07:40|16:50\n148-D|Naroda - Sarangpur|12|69|06:30|22:15\n148-D-KS|Kathwada Gam - Sarangpur|3|49|10:35|12:50\n148-U|Sarangpur - Naroda|12|71|05:25|20:30\n148-U-SK|Sarangpur - Kathwada Gam|3|49|09:40|12:00\n148/1-D|Bakrol-Bujrang Gam - Sarangpur|8|53|08:10|21:50\n148/1-U|Sarangpur - Bakrol-Bujrang Gam|8|53|07:00|20:10\n149-D|Haldharvas Patiya - Lal Darwaja|30|82|06:35|18:30\n149-D-HA|Haldharvas Patiya - Ajit Mills Char Rasta (BRT)|8|56|10:30|21:40\n149-D-HS|Haldharvas Patiya - Sarangpur|18|73|06:20|22:40\n149-U|Lal Darwaja - Haldharvas Patiya|30|82|08:45|21:25\n149-U-AH|Ajit Mills Char Rasta (BRT) - Haldharvas Patiya|8|56|05:15|15:45\n149-U-SH|Sarangpur - Haldharvas Patiya|18|73|05:25|19:45\n149/1-D|Undrel Gam - Sarangpur|4|61|07:30|19:50\n149/1-U|Sarangpur - Undrel Gam|4|61|06:05|18:00\n150-D|Chinubhainagar - Sarkhej Gam|79|69|06:10|21:40\n150-D-AS|Ajit Mills Char Rasta (BRT) - Sarkhej Gam|3|53|05:30|06:40\n150-D-CA|Chinubhainagar - Ajit Mills Char Rasta (BRT)|6|17|12:40|23:00\n150-D-CS|Chinubhainagar - Sarangpur|19|34|12:20|23:25\n150-D-SS|Sarangpur - Sarkhej Gam|22|36|05:20|16:30\n150-U|Sarkhej Gam - Chinubhainagar|77|69|06:00|21:35\n150-U-AC|Ajit Mills Char Rasta (BRT) - Chinubhainagar|4|17|06:25|16:00\n150-U-SA|Sarkhej Gam - Ajit Mills Char Rasta (BRT)|6|53|12:50|22:55\n150-U-SC|Sarangpur - Chinubhainagar|23|34|05:30|16:45\n150-U-SS|Sarkhej Gam - Sarangpur|21|36|12:10|23:25\n150sh-D|Singarwa Patiya - Vasna|5|52|06:10|18:10\n150sh-D-SV|Singarwa Patiya - Sarangpur|1|35|20:50|20:50\n150sh-U|Vasna - Singarwa Patiya|4|52|07:20|19:30\n150sh-U-AS|Amts Staff Quarters - Singarwa Patiya|2|42|05:30|14:45\n151-D|Vivekanandnagar - Antariksh Colony (BRT)|46|81|06:15|20:35\n151-D-HA|Hatkeshwar Depo - Antariksh Colony (BRT)|18|51|05:25|16:15\n151-D-VH|Vivekanandnagar - Hatkeshwar Depo|22|31|12:10|23:15\n151-D-VL|Vivekanandnagar - Lal Darwaja|8|50|06:40|20:25\n151-U|Antariksh Colony (BRT) - Vivekanandnagar|50|81|06:20|21:35\n151-U-AH|Antariksh Colony (BRT) - Hatkeshwar Depo|14|51|12:10|22:20\n151-U-HV|Hatkeshwar Depo - Vivekanandnagar|18|31|05:40|16:00\n151-U-LV|Lal Darwaja - Vivekanandnagar|8|50|08:30|21:45\n151/2-D|Nandej-Barejadi Gam - Maninagar|24|50|06:20|22:30\n151/2-D-VM|Vivekanandnagar - Maninagar|2|37|06:20|13:30\n151/2-U|Maninagar - Nandej-Barejadi Gam|24|50|05:15|21:00\n151/2-U-MV|Maninagar - Vivekanandnagar|2|37|05:35|12:30\n151/3-D|Hatkeshwar Depo - Nidharad Gam|36|80|05:30|20:20\n151/3-D-HaG|Hatkeshwar Depo - Ghuma BRTS|36|67|05:15|21:15\n151/3-U|Nidharad Gam - Hatkeshwar Depo|36|80|07:15|22:20\n151/3-U-GHa|Ghuma BRTS - Hatkeshwar Depo|36|67|06:30|22:45\n151/3sh-D|Lal Darwaja - Nidharad Gam|8|61|05:30|20:15\n151/3sh-U|Nidharad Gam - Lal Darwaja|8|61|06:40|22:00\n151/4-D|Hatkeshwar Depo - Gujarat University|5|37|06:35|19:55\n151/4-D-HL|Hatkeshwar Depo - Lal Darwaja|2|20|13:30|22:20\n151/4-D-LG|Lal Darwaja - Gujarat University|1|18|15:05|15:05\n151/4-U|Gujarat University - Hatkeshwar Depo|6|37|07:35|21:10\n151/4-U-RH|Raipur Darwaja - Hatkeshwar Depo|1|14|06:15|06:15\n152-D|Wanch Gam - Lal Darwaja|25|41|06:10|21:55\n152-U|Lal Darwaja - Wanch Gam|25|41|05:20|20:45\n152/1-D|Bakrol-Bujrang Gam - Lal Darwaja|12|45|06:35|21:25\n152/1-D-GL|Gatrad Gam - Lal Darwaja|3|34|14:15|16:05\n152/1-U|Lal Darwaja - Bakrol-Bujrang Gam|12|45|05:35|20:10\n152/1-U-LG|Lal Darwaja - Gatrad Gam|3|34|12:00|13:50\n152Sh-D|Dhamatwan Gam - Lal Darwaja|15|46|07:20|22:10\n152Sh-U|Lal Darwaja-Dhamatwan Gam|15|46|06:20|21:00\n160-D|Silver Oak University - Hatkeshwar Depo|18|76|07:15|18:15\n160-D-RH|Ramdev Masala - Hatkeshwar Depo|6|70|19:20|22:15\n160-U|Hatkeshwar Depo - Silver Oak University|18|76|05:50|16:30\n160-U-HR|Hatkeshwar Depo - Ramdev Masala|6|70|17:35|20:30\n200-U|Maninagar - Maninagar|27|113|06:30|19:05\n200-U-CM|Civil Hospital - Memco|16|11|11:40|23:40\n200-U-MV|Maninagar - Vadaj|5|61|18:15|20:25\n200-U-VM|Vadaj - Maninagar|5|49|06:30|09:05\n200/300sh-D|Civil Hospital - Maninagar|4|44|08:20|18:05\n200/300sh-U|Maninagar - Civil Hospital|4|44|07:25|17:00\n202-D|Naroda - Vasna|10|100|06:30|19:20\n202-D-NS|Naroda - Sattadhar Society|5|70|08:30|16:45\n202-U|Vasna - Naroda|10|100|06:45|19:55\n202-U-SN|Sattadhar Society - Naroda|5|70|10:15|18:40\n204-U|Vasna - Vasna|4|99|07:20|18:10\n205-D|Vasna - Vasna|4|99|07:20|18:10\n300-D|Maninagar - Maninagar|27|114|06:30|19:05\n300-D-MC|Memco - Civil Hospital|16|13|05:10|16:55\n300-D-MV|Maninagar - Vadaj|5|52|18:15|20:25\n300-D-VM|Vadaj - Maninagar|5|63|06:20|08:55\n400-U|Lal Darwaja - Lal Darwaja|24|50|06:30|21:35\n401-D|Chandkheda (Sarthi Bunglows) - Vasna|105|45|06:00|22:10\n401-D-CGV|Chandkheda (Sarthi Bunglows) - Paldi|5|38|19:35|22:45\n401-D-CV|Chandkheda (Sarthi Bunglows) - Vadaj|12|21|12:45|21:30\n401-D-VV|Vadaj - Vasna|11|25|05:35|23:00\n401-U|Vasna - Chandkheda (Sarthi Bunglows)|112|50|05:20|21:40\n401-U-VC|Vadaj - Chandkheda (Sarthi Bunglows)|10|26|05:35|16:20\n401-U-VV|Vasna -Vadaj|9|25|14:55|23:10\n401sh-D-AV|Acher Depo - Vadaj|5|13|06:05|08:40\n401sh-U-VA|Vadaj - Acher Depo|4|13|19:35|22:10\n500-D|Lal Darwaja - Lal Darwaja|24|51|06:30|21:35\n501-D|Amba TownshipSector-5(Trimandir) - SanathalCrossRoad|3|58|08:50|17:45\n501-D-PaS|Prabhahanuman Mandir(Trimandir) - Sarkhej (Ujala)|69|49|06:20|20:05\n501-U|SanathalCrossRoad - Amba TownshipSector-5(Trimandir)|3|61|07:05|15:40\n501-U-SP|Sarkhej-Bavla Circle (Ujala Hotel) - Prabhahanuman Mandir(Trimandir)|69|52|06:20|20:40\n503-D-CV|Chhatral Chowkdi - Vadaj|3|38|09:12|18:56\n503-D-KA|Kalol Institute Technology College - Adalaj S.T. Stand|6|9|07:39|18:49\n503-D-KL|Kalol Institute Technology College - Lal Darwaja|18|50|08:02|22:11\n503-D-KV|Kalol Institute Technology College - Vadaj|6|39|18:02|21:21\n503-D-PA|Prabhahanuman Mandir(Trimandir) - Acher Depo|14|21|18:40|22:25\n503-U-AK|Adalaj S.T. Stand - Kalol Institute Technology College|6|10|09:40|20:50\n503-U-AP|Acher Depo - Prabhahanuman Mandir(Trimandir)|14|22|05:50|09:25\n503-U-LK|Lal Darwaja - Kalol Institute Technology College|24|51|05:50|19:40\n503-U-VC|Vadaj - Chhatral Chowkdi|3|39|07:00|16:30\n800-U|Nava Vadaj - Nava Vadaj|5|84|07:45|18:15\n800-U-PM|Paldi - Mansi Complex|2|21|07:30|07:40\n900-D|Nava Vadaj - Nava Vadaj|5|84|08:45|19:20\n999-D|Ognaj Toll Plaza - Vastral Metro Station|15|52|08:30|20:00\n999-U|Vastral Metro Station - Ognaj Toll Plaza|15|53|06:40|18:00\n999/1-U|Vaishanavdevi Circle - Sanathal Circle|6|45|07:45|18:05\nFeeder-8-U|Apparel Park Metro Station (New Cotton Mills) - Apparel Park Metro Station (New Cotton Mills)|16|23|05:37|18:12\nFeeder-9-D|Apparel Park Metro Station (New Cotton Mills) - Apparel Park Metro Station (New Cotton Mills)|16|23|05:51|18:35\nML1-D|Narendra Modi Stadium - Ghuma Gam|5|84|08:45|17:50\nML1-D-NT|Narendra Modi Stadium - Thaltej Metro Station|1|55|18:45|18:45\nML1-D-TG|Thaltej Metro Station - Ghuma Gam|1|30|07:15|07:15\nML1-U|Ghuma Gam - Narendra Modi Stadium|6|85|08:00|20:05\nMetro1-U|Thaltej Metro Station - Thaltej Metro Station|14|38|06:35|18:20\nMetro10-D|Vastral Gam(Metro Station) - Vastral Gam(Metro Station)|11|35|07:30|18:55\nMetro11-D|Appolo Hospital - Narendra Modi Stadium|12|19|07:20|20:00\nMetro11-U|Narendra Modi Stadium - Appolo Hospital|12|19|07:00|19:25\nMetro13-D|Narol Circle - Jivraj Park|9|17|07:45|18:55\nMetro13-U|Jivraj Park - Narol Circle|9|17|07:15|18:10\nMetro14-D|Pakwan - Jivraj Park|11|17|07:55|19:25\nMetro14-U|Jivraj Park - Pakwan|11|17|07:30|18:50\nMetro2-D|Thaltej Metro Station - Thaltej Metro Station|14|29|06:50|18:40\nMetro3-U-MT|Maighar Residency - Thaltej Metro Station|9|23|07:10|18:40\nMetro3-U-TM|Thaltej Metro Station - Maighar Residency|9|26|06:40|17:55\nMetro4-D-DT|D.P.S. School - Thaltej Metro Station|9|24|07:20|18:45\nMetro4-D-TD|Thaltej Metro Station - D.P.S. School|9|25|06:50|18:00\nMetro5-U|Thaltej Metro Station - Thaltej Metro Station|11|36|07:00|18:35\nMetro6-D|Thaltej Metro Station - Thaltej Metro Station|11|37|06:45|18:25\nMetro7-U|Thaltej Metro Station - Thaltej Metro Station|9|44|07:05|18:25\nMetro8-D|Thaltej Metro Station - Thaltej Metro Station|9|43|06:55|18:15\nMetro9-U|Vastral Gam(Metro Station) - Vastral Gam(Metro Station)|11|34|07:00|18:10\nPF1-D|Sindhu Bhavan Road - Mansi Complex|52|18|08:10|19:50\nPF1-U|Mansi Complex - Sindhu Bhavan Road|54|12|08:00|20:05\nRFEW-U|Maninagar - Maninagar|8|42|06:20|17:50\nRFEW-U-AM|Amts Staff Quarters - Maninagar|4|17|06:00|15:15\nRFEW-U-MA|Maninagar - Amts Staff Quarters|4|27|10:50|20:10\nRFEx1A-D|Vasna - Vasna|10|32|06:30|20:40\nRFEx1A-D-VV|Vasna - Vallabhsadan Cross road|1|24|21:55|21:55\nRFEx1C-U|Vasna - Vasna|10|31|07:00|21:00\nRFEx1C-U-VP|Vasna - Paldi|1|24|22:25|22:25";
+var AMTS_STOP_NAMES="108 Ambulance Seva Office\nA.B. Industry\nA.E.C Zonal Office\nAadesh Ashram\nAagaman Park\nAagman\nAakash Metro City\nAakash Residency\nAalok Bunglows\nAamba Talav\nAamr Manjri\nAamrakunj Business Center\nAanandpura Approach\nAanandpura Gam\nAanjna Chowk\nAantar Kshitij\nAaradhya Chokdi\nAaradhya Homes\nAarogya Kendra\nAarvi Spining\nAarya Industrial Park\nAaryaman Aawas\nAaryan Homes\nAashapuri Nagar\nAastha Polytex\nAastha Vihar\nAaviskar Circle\nAavkar Apartment\nAbad Green Party Plot\nAbad Sports Club\nAbadnagar\nAbhaynagar Society\nAbu-Koba Cross Road\nAbunagar Society (Ioc Road)\nAccura\nAcher Depo\nAdalaj Chokdi\nAdalaj S.T. Stand\nAdalaj-Gandhinagar Cross Road\nAdam Sahebni Dargah\nAdani Vidyavihar\nAdarsh School\nAdarsh Vidyavihar (Jawahar Chowk)\nAdeshnagar (Naranpura Police Station)\nAdhana Gam\nAdharshila School\nAdinathnagar\nAdishwarnagar\nAditraj Complex\nAekyarth\nAgora Mall\nAhmedabad Dental College\nAhmedabad Gramya Jilla Nyayalay\nAhmedabad Institute Of Medical Science\nAhvadiya Talav(New Ranip)\nAirforce Gate\nAjanta Ellora Apartments\nAjay Tenements\nAjit Mills\nAjit Mills Char Rasta (BRT)\nAkanksha Tenement\nAkansha Flat\nAkar Complex (S.B.I)\nAkar Homes\nAkashdarshan Society\nAkashganga\nAkhand Jyot Foundation\nAkshar Aford\nAkshar Residency\nAkshardham Mandir (Gandhinagar)\nAkshardham Residency\nAkshardham Society\nAlakhdham\nAlka Park\nAlok Residency\nAlok Tenements\nAmar Dham (Lal Bawa Gebi Ashram)\nAmar Flats\nAmaraiwadi Post Office\nAmardeep Apartment\nAmarnath Ind. Park\nAmarnath Residency\nAmarpura\nAmasaran Gam\nAmba Hotel\nAmba Township Gate-1\nAmba Township Sector-3 C\nAmba Township Sector-5 (Trimandir)\nAmba ware House\nAmbapur Bus Stand\nAmbar Cinema\nAmbar Tower\nAmbawadi Police Station\nAmbe mata nu Mandir\nAmbe Matanu Mandir\nAmbedkarnagar\nAmbika Farm\nAmbikakrupa Society\nAmbli\nAmbli Cross Road\nAmbli Gam (BRT)\nAmdupura\nAmikunj Society\nAmiyapur\nAmizara Society\nAmjipura Gam (S.T. Stand)\nAmraiwadi\nAmrakunj\nAMTS Staff Quarters\nAmul Garden\nAnaj Bazar\nAnaj Market Yard\nAnand Ashram\nAnand Flats\nAnand Ply Industries\nAnand Square\nAnand Tenement\nAnand Vihar Flats\nAnandji Kalyanji\nAnandnagar\nAnandnagar (Madhur Hall)\nAnandwadi\nAnant Mills\nAnant Society\nAnanta Flats\nAndh Kalyan Kendra\nAndhajan Kelavni Mandal\nAndhariya Jogani Mandir\nAneri Farm (Canal)\nAnil Starch\nAnil Starch Tenement\nAnjali Cinema\nAnjali Synthetics\nAnjali Vidyalay\nAnkur Orchards\nAnkur Row House\nAnkur Society\nAnmol Farm\nAnmol Ruturaj Club\nAnmole Farm\nAnnapurna Matanu Mandir\nAntariksh Colony (BRT)\nAntariksh Colony (Joitaramno Kuvo)\nAntriskh (Bopal)\nAnupam Colony\nAnuradha Society\nAnurag Bungalows\nAnushtan Bungalows\nApang Manav Mandal\nAPMC Market\nApna Bazar\nApollo School\nApparel Park (Ambika Mills)\nApplewoods\nAppolo Hospital\nApson Motors Private Limited\nAradhana Residency (Fateh wadi Kenal)\nAradhana Society\nArbuda Mills\nArbudanagar\nArchana Farm\nArihantnagar\nArjun Ashram\nArjun Complex\nArjun Homes\nArman Bungalows\nArna Clothing\nArshad Residency\nArvind Forreste\nArvind International\nArvind Mills   (BRT)\nArvind Mills (Naroda)\nArvind Mills Vadsar\nArvind Polycoat (Khatraj)\nArvind Sales Emporium\nArvind Textile Park\nAryan Ambience\nAryoday Ginning (Asarwa)\nAsarva Railway Station\nAsarva Talav\nAsarwa Chakla\nAsarwa Mills\nAsha Golden Transport\nAshapuri Society (Avkar Hall)\nAshima Group\nAshirvad Party Plot\nAshish Nagar\nAshishnagar\nAshiyana\nAshok Layland Pvt. Ltd.\nAshok Layland Service Station\nAshok Mills\nAshok Mills (BRT)\nAshok Vatika (BRT)\nAshok Vihar\nAshoknagar\nAshwamegh Bungalows\nAshwamegh Estate (Tajpur Cross Road)\nAshwamegh Society (Manmohan)\nAshwamegh Society (Nagarvel)\nAsian Paints\nAslali Fire Station\nAslali Gam\nAslali Police Station\nAsopalav Society\nAssociated Road Carriers\nAstamangal Park\nAstha Complex\nAstodiya Chakla\nAstodiya Chakla (BRT)\nAstodiya Darwaja\nAstodiya Darwaja (BRT)\nAUDA City Civic Center\nAuda Garden\nAvadh Farm\nAvadhpuri\nAvaneesh Heights\nAvdhesh Complex\nAvni Homes\nAwadh Habitat\nAwas park\nAxar Flat\nAyna Complex\nAyodhya Apartment\nAyodhya Nagri\nAyodhya Township\nAyodhyanagar\nAyojannagar\nAyojannagar Approach\nAyppa Mandir\nAyurved Vanaushdhi Udhyan\nAzad Apartment\nAzad Society\nAzadnagar\nB.D.Rao(BrahmBhatt)Hall\nB.S.N.L.Office\nBabuji Farm\nBabunagar\nBabupura\nBacha Motors\nBadodara Patiya\nBadrinarayan Society\nBadrinath Industrial Park\nBage Masira Vibhag-1\nBahuchar Farm\nBahuchrajinu Mandir (Sector-4)\nBajarang Ashram\nBajarang Society\nBakrol Gam\nBakrol Highway Cross Road\nBakrol Panjarapol\nBakrol Patiya\nBakrol-Bujrang Gam\nBakrol-Bujrang Patiya\nBakshino Kuvo\nBala Hanuman nu Mandir\nBaladevnagar\nBalaji Complex\nBalaji Mandir\nBalbindar Auto\nBaleshwar city\nBaliya Limbdi\nBaliyadev (Gamdi)\nBaliyadev Mandir\nBaliyadev Mandir (Godhavi)\nBaliyadev Mandir (GST)\nBaliyadev Mandir (Kankaj)\nBaliyadev Mandir (Miroli)\nBaliyadev Mandir (Pasunj)\nBalkrushna High School\nBalkrushna Textiles\nBalolnagar\nBalolnagar Char Rasta\nBalram Park\nBalvatika\nBangla\nBangla Area Chowk\nBansi Gir Gaushala\nBansidhar\nBansidhar Mills\nBapasitaram Chowk\nBapiyara Approach\nBapunagar\nBapunagar Approach (BRTS)\nBapunagar Char Rasta\nBapunagar General Hospital\nBapunagar Ghanti (Patelwadi)\nBareja Approach\nBareja Eye Hospital\nBarjadi Gam\nBathha (Narol Char Rasta)\nBavla\nBavla Cross Road (Gadhiya Talav)\nBavla-Sanand Cross Road\nBebiLoan Club\nBecharbhainu Khetar\nBethak (Asarwa)\nBethak (Naroda)\nBhadaj Circle (S.P.Ring Road)\nBhadaj Gam\nBhadreshwar\nBhadreshwar Road\nBhagatno Kuvo\nBhagwat Bungalows (South Bopal)\nBhagwati Vidyalay\nBhagwatinagar\nBhagwatinagar Society\nBhagwatinagar Vibhag-2\nBhagyoday Society\nBhagyoday Society (Sukhramnagar)\nBhaikakanagar\nBhairavnath\nBhairavnath Industries\nBhairavnath Weighbridge\nBhakti Circle\nBhakti Raj\nBhalakiya Mills\nBhaliyadev (Gatrad)\nBhammariya Kuva\nBharabhaino Kuvo\nBharat Alluminium\nBharat Bhavan\nBharat Mata Chowk\nBharat Mata Society\nBhargav Society\nBharkunda Cross Road\nBhartibapu Ashram\nBhartiya Udhyamita Vikash Sansthan\nBharvad Vas\nBhat Gam\nBhat TollTax\nBhathiji Maharaj nu Mandir\nBhathiji Mandir\nBhathijinu Mandir\nBhaththa (Bakrol)\nBhaththa (Ramol)\nBhaththa (Swastiknagar)\nBhaththa (Vasna)\nBhav Nirzar\nBhavani Chowk\nBhavani Krupa Society\nBhavani Stone (Canal)\nBhavani Tractors\nBhavans College\nBhavda Gate\nBhavda Lat\nBhavda Patiya\nBhavda Tran Rasta\nBhavin Vidyalay\nBhavna Farm\nBhavsar Hostel\nBhavya Industrial Park\nBhavya Park (BRT)\nBhid Bhanjan Hanuman\nBhikshuk Gruh\nBhilwas\nBhimasan Gam\nBhimjipura\nBhoipura Gam Approach\nBhram Rushi Kheteshwar Chowk\nBhulabhai Park\nBhulabhai Park (BRT)\nBhulabhai Park-1\nBhumapura Patiya\nBhuminagar Part-2\nBhuvaldi Gam\nBhuvaldi Para\nBhuyangdev Society\nBibi Talav\nBibipura\nBidaj Gam\nBidaj Patiya\nBidaj Substation\nBig Bazar\nBig Bazar (ISKCON Mandir)\nBihari Mills\nBilasiya (Juna Octroinaka)\nBilasiya/Singarwa Cross Road\nBimanagar\nBinori Park Riz\nBirju Farm\nBodakdev Gam\nBodakdev Sarkari Vasahat\nBol Chowkdi\nBombay Conductors\nBombay Housing\nBombay Housing Colony\nBombay Housing Police Line\nBopal\nBopal Approach BRT\nBopal Gam\nBopal Gam BRT\nBopal-444\nBopal-Sanand Cross Road\nBorisana Gam\nBrahmaninagar\nBright School\nBroad Gauge Railway Station\nBRTS Work Shop(BRTS)\nBungalow\nBut Bhavani Mandir\nC.P.Nagar\nC.T.M. Cross Road\nC.T.M. Cross Road (BRTS)\nCadila Laboratories\nCadila Patiya\nCadila Ware House\nCalico Colony\nCalico Mills\nCalorex Olive International School\nCamp Hanuman\nCamp Sadar Bazar\nCanal\nCanal (Pushpakunj Crossroad)\nCancer Hospital\nCargo Motors Pvt. Ltd.\nCBD Mall\nCentral Ware House\nCentral Ware Housing Corporation\nCentral Workshop\nCentury Marble\nCH-3 Circle (Sector-11)\nCH-Road Indroda Circle\nChachrawadi Mandir Cross Road\nChaitanya Apartment\nChaitanya Icon\nChaitanya Society\nChaitanyeshwar Mahadev\nChakradhari Society\nChakudiya Mahadev\nChamanpura Choktha\nChamanpura Housing Colony\nChampaner Society\nChamunda\nChamunda Overbridge\nChamundanagar\nChanakya tower\nChanakyapuri (Sufalam Vidyalay)\nChanakyapuri Approach\nChanchal Baa Party Plot\nChandanPura Chokdi\nChandanpura Gam\nChandial Checkpost\nChandkheda (Ioc Road Stand)\nChandkheda (Sarthi Bunglows)\nChandkheda Cross Road\nChandkheda Gam\nChandlodiya Gam\nChandlodiya Junction\nChandlodiya Talav (Ganeshwar Mahadev)\nChandola Lake (BRTS)\nChandola Octroi Naka\nChandola Talav\nChandrabhaga Row House\nChandralok Bungalows\nChandralok Society\nChandranagar\nChandraprabha Tenement\nChandraprakash Hall\nChangodar Cross Road\nChardham Mandir\nChartoda Kbrstan Char Rasta\nChawalani Chali\nChehar Krupa Farm\nChehar Matanu Mandir\nCheharnagar\nChenpur Gam\nChenpur under pass\nChepirog Hospital\nChharanagar\nChharodi Patiya\nChhaya Flats\nChhinkaniwala Estate\nChhipa Society(BRTS)\nChhotalal ni Chali (BRT)\nChiloda Octroinaka\nChimanlal no Bor\nChintamani Society\nChinubhainagar\nChitvan\nChokshi Tubes\nChosar Char Rasta\nChosar Gam\nChudel Ma Mandir\nChudel Matanu Mandir\nChunarawas\nChurch\nChuval Society\nCIMS Hospital\nCircuit House\nCity Pulse - Randesan\nCivil Hospital\nCivil Hospital Corner\nClarris Pharma. (Chachrawadi Cross Road)\nCliantha Research\nCocacola Circle\nCommerce College\nCommerce College Hostel\nCommet Chemicals\nCongress Bhavan\nCoronation Floor Factory\nCross Road\nD.A.V.International School\nD.P.S. Railway Fatak\nD.P.S. School\nD.R.M. Office (Swadeshi Mill)\nDabhipura\nDabhla Chokdi\nDabhla Gam (Panjrapol)\nDabhla Overbridge\nDabhoda Gam\nDabhoda Highway Cross\nDada Sahebna Pagala\nDadanagar Hall\nDafnala\nDahegam College\nDahegam S.T. Stand\nDahegam-Bayad Circle\nDani Limda Gam\nDani Limda Road\nDani Limda Road  (BRTS)\nDantali Cross Road\nDantali gam\nDantali Ind. Cross Road\nDantali Patiya\nDariyakhan Ghummat Quarters\nDariyapur Darwaja\nDariyapur Tower\nDarpan Six Roads\nDas Agro Industry\nDasamanu Mandir\nDaskroi Mehsul Bhavan\nDastan Auto World\nDastan Circle (S.P. Ring Road)\nDastan Farm\nDaudpura\nDayaram Printary\nDeep Farm\nDehgam Circle\nDelhi Chakla\nDelhi Darwaja\nDelhi Darwaja (Rt.105 Stand)\nDelhi Darwaja (Rt.77 Stand)\nDeshwali Society\nDev Estate\nDev Residency\nDev Shrushti\nDev Trankul\nDevashish School\nDevasya Industries\nDevasya School\nDevbhumi Society (Hirawadi)\nDevbhumi Society (Ranip)\nDevbhumi Society (Smruti Mandir)\nDevdarshan Farm\nDevdi 3 Rasta\nDevdi Bhagol\nDevdi Gam\nDevdiwala Farm\nDevendra Society\nDevi Theater\nDevima Sales Corporate\nDevima sales corporate\nDevimata Mandir\nDevnagar Gam\nDevnagar Patiya (Vishwanath Mahadev)\nDevnandan Altreza\nDevraj Park\nDevratna Residency\nDevsrushti\nDevsya States\nDewangi Bungalow\nDhamatwan Gam\nDhananjay Bungalows\nDhananjay Tower\nDhanjibhai Industrial Estate\nDhanjibhaino Kuvo\nDhanpaleshwar Society\nDhanushdhari Mandir (Krushnanagar ST Stand)\nDhara Estate\nDharanendranagar\nDharmik Way Bridge\nDharmik Weigh Bridge\nDharmnagar\nDharmnath Society\nDharnidhar Society\nDharti Parisar\nDharti Silver\nDharti Status\nDhartinagar\nDhedhal Cross Road (Bavla)\nDholakuva\nDholeshwar Mahadev Crossroad\nDholinagar Railway Crossing\nDhruv Nagar Society\nDhulabhaini Chali\nDinbai Tower\nDipalinagar\nDivine Bungalows\nDivine International School\nDivy Jivan Satsang\nDivya Bhaskar Press\nDivya Park\nDivyakunj Bungalows\nDivyjyot School\nDoon School\nDordarshan Kendra (Anjani Mandir)\nDr .Shyamaprasad Mukharjee Chowk\nDr. Ambedkar Chowk (Shahpur Darwaja)\nDr. Jivraj Mehta Hospital\nDr. Shyamaprasad Mukharjee Chowk\nDr.Ambedkar Hall (Saraspur)\nDr.Ambedkar Rashtriya Foundation\nDr.Babasaheb Ambedkar Open University\nDr.House (Parimal Crossing)\nDrive In Cinema\nDudhwarani Chali\nDungarshinagar\nDurganagar\nDwarikanath Hindi Higher Secondary School\nDwarka App. (P M Avas Yojna)\nDwarkadas Park\nDwarkanagar\nDwarkesh Way-Bridge\nDwarkesh Weigh Bridge\nDynasty Restaurant\nEkta Farm\nEkta Tower\nElectric Sub Station\nEnasan Gam\nEngg./B.Ed.College (Vahelal)\nEngineering Mission\nEssar Steel\nExcel Industries\nExcise Chowki (Naroda)\nExpress Highway Junction (BRTS)\nEye Hospital\nF-Road\nF.D. High School\nFactory\nFatehnagar\nFatehwadi\nFatehwadi Gam\nFestival O-2\nFestival Residency\nFire Station Cross Road\nFirestation\nFlora\nFootball Ground\nFortune Circle\nFriends Avenue\nFruit Market\nFuleshwar Mahadev\nFuljogni maa nu mandir\nFun Point\nG Ward\nG.C.I. (Trikampura)\nG.C.S. Hospital (BRT)\nG.D. High School\nG.E.B (Khatraj)\nG.E.B (Naroda)\nG.E.B. Office (Sanand)\nG.E.B. Vad\nG.I.D.C Dahegam\nG.I.D.C. Gate no. 5\nG.I.D.C. Post Office\nG.I.D.C. Tanki\nG.I.D.C. Turning\nG.M.D.C. Ground\nGajanand Opera\nGajanand Residency\nGala Auram\nGala Gymkhana\nGala Heaven\nGalajino Kuvo\nGalaxy Cinema\nGalaxy Corel\nGaludan\nGam Kuwo\nGamdi Gam\nGandhi Park\nGandhi Smruti\nGandhibag (Acher)\nGandhigram (Metro Station)\nGandhigram Railway Station\nGandhinagar Kelvani Mandal\nGandhinagar University\nGanesh Corporate House\nGanesh Flora\nGanesh Genius\nGanesh Icon\nGanesh Parisar\nGanesh Royal\nGanesh Vatika\nGaneshnagar\nGangeshwar Vidyalay\nGangotri Society\nGanj Sahid Dargah\nGanjifarak Mills\nGardeniyo Flat\nGardner Denevar\nGarnala\nGarnala (Camp)\nGarnala (Sindhavaimata)\nGarnalu (Shilaj)\nGatarad Valank (Turning)\nGatrad Gam\nGauri Cinema\nGaurinagar\nGautamnagar (Danilimda)\nGautamnagar (Naranpura Railway Crossing)\nGayatri Industrial Park\nGayatri Society\nGayatri Vidyalay\nGayatrinagar\nGEB Medha\nGebansha Pir\nGeeta Mandir (BRT)\nGelAmbe Dham\nGelco\nGer No Kuvo\nGeratnagar\nGeratpur Railway Station\nGH road - Sector 6/7\nGH-0\nGH-1.5\nGH-2\nGhanshyam Engg. Works\nGhanshyam Farm\nGhanshyam Nagar (Baliyadev Mandir)\nGhanshyam Rubber works\nGhanti\nGhodasar (BRTS)\nGhodasar Gam\nGhuma BRTS\nGhuma Gam\nGhuma Talav\nGibpura\nGift City Road\nGinning Press\nGinning Press (BRT)\nGiradharnagar\nGiradharnagar Overbridge\nGiriraj Tenement\nGirivar Gelexy\nGirnar Scooter\nGirnaribapu Ashram\nGita Gauri Cinema (BRTS)\nGlobal Life Style\nGnanada Society\nGnangita Prathamik School\nGnansadhana Ashram\nGodhavi Gam\nGoga Maharaj nu Mandir\nGoga Maharajnu Mandir\nGokalpura Road\nGokul Bungalows\nGokul Complex\nGokul Dham\nGokul Galaxy Flat\nGokul Hotel\nGokul Moters (Kanbha Police Station)\nGokul Nagar\nGokul Park\nGokul Society\nGokuldham Society\nGokulpura\nGol Limda (Sardar Bhavan)\nGomtipur Darwaja\nGoodwill Enterprise\nGopal Charan Industrial Estate\nGopal Estate\nGopal Farm\nGopal Hotel\nGopal Park\nGopal Poly Plast\nGopalnagar\nGopalpark Society\nGopinath Bungalows\nGopinath Mahadevnagar\nGordhanwadi\nGota Gam\nGota Gam Cross Road\nGota Highway Cross Road\nGota Highway Cross Road (Rt.137 Stand)\nGota Housing (Gandhi Vasahat)\nGota Muktidham\nGovaliya Dham\nGovardhan Park\nGovardhan party plot\nGovernment Arts and Science College\nGovernment Colony\nGovernment Press\nGovernment Quarters (Gomtipur)\nGovernment Quarters (Shahalam)\nGovindwadi\nGoyal Park\nGracious Vineyards\nGrahak Bhavan\nGram Panchayat Office\nGramya Bharati School\nGravity House\nGreen Aura\nGreen Avenue\nGreen Field\nGreenwood Lake Resort\nGrid Pole (A.M.T.S.Depot)\nGrid Station\nGrid Station (BRT)\nGrid Station (C.M.C.)\nGrid Thambhalo\nGrid Transformer\nGujarat Botteling\nGujarat College\nGujarat Concrete Corporation\nGujarat Food Product\nGujarat Geeta\nGujarat High Court\nGujarat High Court (BRTS)\nGujarat Housing Board (Chandkheda)\nGujarat Housing Board (Haripura)\nGujarat Housing Board Office\nGujarat Housing Board Office (Bapunagar)\nGujarat Housing Board Office(Bapunagar)\nGujarat Offset\nGujarat Rafiya Industries\nGujarat University\nGujarat Vepari Mahamandal\nGujarat Vidyapith\nGujarat Vidyut Board (Santej)\nGujarati Friend Society\nGujcomasol\nGulab Tower\nGulbai Tekara Telephone Exchange\nGulbai Tekra (BRTS)\nGuptanagar\nGuru Govind Dham\nGurudwara\nGurukrupa Estate\nGurukrupa Polyplast\nGurukrupa Vidyalay\nGurukul\nGyanada Society\nGyaspur Approach\nGyaspur Bhatha\nGyaspur Gam\nHajipura Cross Road\nHaldharvas Patiya\nHalimni Khadki\nHansol\nHanspura Cross Road\nHanuman Nagar\nHanumanji Mandir\nHanumannagar\nHar Har Gange Flats\nHarbholenath Park\nHare Krushna Mandir (Bhadaj)\nHari Krishna Park\nHaridarshan Char Rasta\nHaridas Park\nHarikrushna Farm\nHariom Aligence\nHariom Apartment\nHariomnagar\nHaripura\nHarishchandra Park\nHarisiddh Matanu Mandir\nHarisiddh Society\nHarivilla Apartment\nHarnav Lavish\nHarsh Society\nHarsha Engg.\nHasmukh Colony\nHathi Khai\nHathijan Gam Approach\nHathijan Vad\nHathisinh ni Wadi\nHatkeshwar Depo\nHatkeshwar Mahadev\nHawada\nHebatpur Cross Road\nHeema Farm\nHeera Moti Farm\nHempuri Lat\nHetarth Party Plot\nHi-Flex Pvt. Ltd.\nHigh Land Park\nHigh Tech Ila Steners Ltd.\nHighway Cross Road\nHill Town Residency\nHimanshu Vidyalay\nHimmatlal Park\nHinglajmata Approach\nHira Prabhu Farm\nHiraba Farm\nHirabag\nHirabhai Market\nHirabhai Tower\nHirabhai Tower (Uttamnagar)\nHiradhan Chokdi\nHiralal ni Chali\nHirapur\nHirapur (Sanand) MSME Park\nHirapur Chokadi\nHirapur Tanki\nHirawadi (BRTS)\nHoff Furniture (Nova Petrochemicals)\nHoli Chakla\nHope Neuro Care Hospital\nHotel Hillock\nHotel MinaPlaza\nHotel Sahyog\nHotel Sarthi\nHR Farm\nHudco Awas\nHuka Gam\nHundai Motors\nI C B Flora\nI.I.M.\nI.T.I. Approach\nI.T.I. Railway Underbridge\nIdga\nIdga Chowki\nIgarsol\nIncome Tax Office\nIncome Tax Society\nIndia Colony\nIndira Awas\nIndira Garibnagar\nIndirabridge Approach\nIndiranagar\nIndiranagar (Bhatijipura)\nIndiranagar (Naranmitha ni chali)\nIndiranagar Approach\nIndiranagar Cross Road\nIndiranagar Prathamik Shala\nIndiranagar Vibhag-1\nIndiranagar Vibhag-2\nIndiranagar Vibhag-2 (Pani ni Tanki)\nIndrajit Society\nIndrajit Tenement\nIndraprasth\nIndraprasth Tower\nInductotherm\nIndus University\nIndustrial Estate\nIndustrial Estate Corner\nInfocity\nInfocity Club Resort\nIntas Pharma Li.\nIsanpur\nIsanpur (BRTS)\nIshwar Bhuvan\nIshwar Bhuvan`\nIshwarnagar\nIskcon Cross Road BRT\nISKCON Flower\nISKCON Mandir\nIskcon Mandir BRT\nIskcon mandir BRT\nISKCON Palm Spring\nISRO BRT\nIstolabad Vad\nJ.D.P Farm\nJ.K. Industrial Park\nJ.K. Park\nJ.V. Park\nJackson Hydrolics\nJadaba Sanskrutik Hall\nJadeshwar Van\nJagannath Prathmik Shala\nJagatpur Cross Road\nJagatpur Gam\nJagdish Society\nJagruti PVT. LTD\nJahangirpura\nJaimin Park (Pani ni Tanki)\nJain Aradhana Kendra\nJain Derasar\nJain Derasar (Naroda)\nJain Mandir\nJain Merchant Society\nJain Milan Society\nJain Tirthdham\nJain Upashray\nJain Upashray (Hira Panna Flats)\nJainnagar\nJalaram Estate\nJalaram Mandir\nJalpa Society\nJaltarang Society\nJamalpur Chakla\nJamalpur Char Rasta\nJamalpur Darwaja\nJamalpur Pagathiya\nJambu Chowk\nJamiyatpura Chokdi\nJamnadas Estate\nJamnagar Transport\nJanatanagar (Ramol)\nJanpath Society\nJansatta Karyalay\nJanseva Kendra\nJantanagar\nJantanagar BRT\nJarmaliya Talavdi\nJashodanagar Cross Road\nJashodanagar Cross Road (BRTS)\nJashodanagar Patiya\nJasmin-2\nJasmine-1\nJaspur Cross Road\nJaspur Gam\nJaspur Talav\nJawahar Chowk (Maninagar)\nJawahar Chowk (Sabarmati)\nJawahar School\nJawaharnagar\nJay Bholenath Bungalows\nJay Jagat Society\nJay Umiya Ind.\nJayantilal Park BRT\nJaydip Antic\nJaydip Kasa\nJayesh Steel\nJaymala Society\nJayshukan Apartments\nJeevan Seva Trust (Gharda Ghar)\nJetalpur Cross Road\nJetalpur Dham\nJethabhai ni Vav\nJethabhai Park\nJethalaj Approach\nJethipura\nJetun Residency\nJhansi ni Rani\nJhopadi mata Mandir\nJhulta Minara\nJilla Shikshan Talim Bhavan\nJin Vas\nJindal Denim\nJinendra Steel\nJivan Park\nJivan Sadhana Row Housing Society\nJivandip Circle\nJivanpran Residency\nJivraj Park\nJivraj Park (Rt. 40/1 Stand)\nJivram Bhatt ni Chali\nJiyapar\nJodh Farm\nJodhpur Char Rasta BRT\nJodhpur Gam\nJodhpur Road\nJogani Mata nu Mandir\nJogeshwar Estate\nJogeshwari Society\nJogeshwari Society (BRTS)\nJogni Matanu Mandir\nJognimaa nu Mandir\nJohnson Skins\nJudges Bungalows\nJuhapura Road\nJuna Dhor Bazar\nJuna Octroinaka\nJuna Sachivalay\nJuna Vadaj BRTS\nJyantilalpark\nJyoti Ware House\nK V Farm\nK.H.S. Machinery Pvt. LTD\nK.K. Shastri College\nK.K.Farm\nK.N. University\nK.P Polyplast\nK.P. Weigh Bridge\nK.P.Femina\nKaans (Gorno Kuvo)\nKabir Chowk\nKadaadra Patiya\nKadi Nagarik Sahakari Bank\nKadiya Naka\nKadri no kuvo\nKadri Party Plot\nKadva Patidar Samajni Wadi\nKadva Patidarni Wadi\nKailadevi Dham (Power House)\nKailas Colony\nKailas Complex\nKailasdham\nKailash Kunj Bungalows\nKailash Rejoice\nKailasnagar\nKaivalya Dham (Radio Mirchi)\nKalagi Park\nKalapinagar\nKalarav Farm\nKalash-2\nKalgi Apartment\nKali Gam\nKalino Lat\nKalol Cross Road\nKalol Mehsana Cross Road\nKalol Police Chowki Underbridge\nKalol-Sherisa Cross Road\nKalpataru Flats\nKalpataru Residency\nKalptaru Apartment (Shrirang Apartment)\nKalupur\nKalupur Chokha Bazar\nKalupur Metro Station\nKalupur Overbridge\nKalupur Railway Station\nKalupur Terminus\nKalyan Kendra\nKamabhaino Kuvo\nKamal Duplex\nKamalam\nKamdar Medan\nKamdar Medan Char Rasta\nKameshwar Twins Bunglows\nKamla Park Society\nKamnath Mahadev\nKamod Gam\nKanakkala Flats (Seema Hall)\nKanan Residency\nKanbha Cross Road\nKanbha Gam\nKanbha-Kunjad G.E.Board Office\nKanij Patiya\nKankariya Telephone Exchange (BRT)\nKankuba Sanskar Kendra\nKanoriya Hospital\nKanzari Patiya\nKaptanpura Approach\nKarai Gam\nKarai Police Acedemy\nKaraigam Cross Road\nKaran Complex Char Rasta\nKaran nagar cross road\nKarmacharinagar\nKarnamukteshwar Mahadev (BRT)\nKarnavati Agri Market\nKarnavati Bungalows (Narayan Chowk)\nKarnavati Chowk-4 (New Narol)\nKarnavati Club\nKarnavati Club (Chimanbhai Patel Inst.)\nKarnavati Eye Hospital\nKarnavati Society\nKaroli Approach\nKaroli Gam\nKaroli Gam Cross Road\nKasambhaino Kuvo\nKashi Vishvanath Chowk\nKashi Vishwanath Mahadev\nKashiba Hospital\nKashiba Municipal General Hospital\nKashiram Textiles (BRTS)\nKashyap Surgical\nKasindra Gam\nKasindra S.T. Stand\nKatariya Automobiles\nKathwada Fanta\nKathwada Gam\nKathwada Patiya\nKathwada Turning\nKaushik Engineering\nKedarnath Mahadev\nKenal\nKendriya Vidyalay Staff Quarters\nKendriya Vidyalaya\nKesar Party Plot\nKesarsal Medical College\nKeshar Vatika\nKeshariyajinagar Society\nKeshav Apartment\nKeshav Laxmi Industries\nKeshavnagar (Nigam)\nKevdani Chali (Priya Cinema)\nKhajuri\nKhajuri Farm\nKhamasa\nKhanpur\nKharakuvani Bhagol\nKhari Nadi Approach\nKhatraj (Panchvati Circle)\nKhatraj Chokdi\nKhatraj Gam\nKhodaldham\nKhodiyar Char Rasta\nKhodiyar Cross Road\nKhodiyar Dham\nKhodiyar Gam\nKhodiyar Mandir\nKhodiyar Mandir (G.S.T.)\nKhodiyar Mandir (Nikol)\nKhodiyar Mandir Approach\nKhodiyar Mata nu Mandir\nKhodiyar Nagar\nKhodiyar Nagar (Umiyadham)\nKhodiyarnagar\nKhodiyarnagar (Bapunagar)\nKhodiyarnagar (Chandlodiya)\nKhodiyarnagar (Dani Limda)\nKhokhara Circle\nKhoraj Bus Stand (Cross Road)\nKhurshid Park\nKids City Kankariya\nKiran Industries\nKiran Park\nKisan Lend\nKlockner - Windsor\nKoba Circle\nKoba Metro Station\nKotarpur Approach\nKotarpur Water Works\nKoteshwar Cross Road\nKoteshwar Gam\nKoteshwar Mahadev Mandir\nKothari Char Rasta\nKothiya Bus Stand\nKrishi Sansodhan Kendra\nKrishna Bag\nKrishna Beverage\nKrishna Bungalows\nKrishna Nursery\nKrishna Park\nKrishna R.D.Farm\nKrishna Shelbi Hospital (Ghuma)\nKrishna Vihar Society\nKrushna bag\nKrushna Bag\nKrushna Corner Society (Bhilwas)\nKrushna Farm\nKrushna Park\nKrushna Roller Floor Mills\nKrushna Yaan (Godrej Garden City)\nKrushnadham\nKrushnakunj Society\nKrushnamacharini Chali\nKrushnanagar\nKrushnanagar (BRTS)\nKrushnanagar (Nava Vadaj)\nKubadthal Gam\nKubadthal Patiya Highway Cross road\nKuber Residency\nKubereshwar Mahadev\nKubernagar Bangla\nKudasan\nKuha Crossroad\nKuha Patiya\nKujad Gam\nKumbhanath Society\nKumkum Park\nKumkum Residency\nKunjad-Bakrol Bypass\nKush Society (Muktidham)\nKush Society (New Naroda)\nKusum Farm\nKutbi Mazar (Vorano Rozo)\nKutch Kadva Patidarni Vadi\nKutir vidhyalay (Vatva)\nL Colony\nL Type Corner\nL.B. Shastri Market\nL.B.Shastri Stadium\nL.D. Engineering College BRT\nL.G. Hospital Corner\nL.G.Hospital\nL.J. Campus\nLabharth Society\nLad Society\nLake View Society\nLakshmanpura\nLakshmi Villa\nLakshminagar\nLakshminarayan Society\nLakshminarayan Society Turning\nLakshminarayannagar\nLal Bangla (CG Road)\nLal Bangla (CTM)\nLal Darwaja\nLal Gebi Nagar\nLala Kaka Municipal Hall\nLalgebi Circle (Hathijan)\nLalita Society\nLambha Gam\nLambha Mandir\nLandmark Lotus\nLapakaman Gam\nLavanya Society\nLaw College\nLaw Garden\nLaxman Talav\nLila Nagar (BRTS)\nLilapur Gam\nLilapur Tran Rasta\nLimbadiya Gam\nLimdi (Prem Darwaja)\nLimdi (Vinobabhavenagar)\nLion Sharad Mehta Garden\nLions School\nLittle Wings BRT\nLokamanya Tilak Bag (BRT)\nLuv Kush Nursery\nLuxuria\nM.K. Farm\nM.k. Party Plot\nM.L.A. Quarters\nM/S.K.B.Patel Industries\nMaa Anantanand Ashram\nMachchipir\nMachhunagar\nMadalpur (Town Hall)\nMadhabhainu Khetar\nMadhav Advait\nMadhav Farm\nMadhav Homes\nMadhav Mangal\nMadhav Park\nMadhav School\nMadhavanand Ashram Approach\nMadhavbag (Nirnaynagar)\nMadhavnagar (Sanand)\nMadhupura\nMadrasi Mandir\nMaganpura Chowk\nMagnet Impression\nMahadevnagar Tekra\nMahadevpura\nMahakali Mandir\nMahalakshmi Corner (Vatva)\nMahalakshmi Society\nMahalakshmi Talav (Vatva)\nMahalaxmi Fram\nMaharashtra Society\nMaharshi Sandipani School\nMahavir Hills\nMahavirnagar\nMahavirnagar (Bajarangbapu Ashram)\nMaher Street (Club O Seven)\nMaheshwari Society\nMahij Chowkdi\nMahipatram Ashram\nMahisagar Kathiyawadi Hotel\nMahmadpura\nMaighar Residency\nMajor Rishikesh Ramani Chowk\nMajur Gam\nMakarba Cross Road\nMakarba Gam\nMala Farm (Vad)\nMalabar County-1 Nirma Institute\nMalabar County-2\nMalav Talav\nMalek Margha Farm\nMalin Sparsh\nMamta Farm\nMan Sarovar\nManav Mandir\nManavnagar\nMandir\nManekba Adhyapan Mandir\nManekbag Hall\nManekbag Society\nManeknala Garnala\nMangal Farm\nMangal Park\nMangal Park (BRT)\nMangalam\nMangaleshwar Mahadev\nMangalmurti Apartment\nMangleshwar Mahadev\nMango Garden\nManiba Vidyalaya\nManibhadra Tenements\nManichandra Society\nManidhar Society\nManikamal Society\nManikrupa Prathamik School\nManinagar\nManinagar Char Rasta\nManinagar Railway Crossing\nManipur Gam (Sanskar Dham)\nManipur Vad\nManiyar Trailer\nManiyasha Society\nManmohan Park\nManohar Villa\nManokamna Society\nMansi Complex\nManthan 222 Char Rasta\nManvar Party Plot\nMaple Heights\nMarchi Kui\nMarchi Kui Cross Road\nMargha Farm\nMargha Kendra\nMarsdon Mills\nMaruti Complex (Subhash Chowk)\nMaruti Farm\nMaruti Nandan Arcade\nMaruti Nandan-1\nMaruti Vidyalay\nMarutinagar\nMastana Bava Roza\nMaster Farm\nMatari Mata nu Mandir\nMathura Nagari\nMatoda Patiya (Intas)\nMatruchhaya Farm\nMatruchhaya Nivas\nMaya Cinema\nMaya Nagari\nMayur Park (Raman Cotton Mills)\nMayur Woovens Ltd.\nMb Farm\nMecas\nMeda-Adraj Approach\nMeda-Adraj Gam\nMedha Chowkdi\nMedha Gam\nMedi Link Hospital\nMeghaninagar\nMeldi Mata no Madh\nMeldi Matanu Mandir\nMeldi Matanu Mandir (Vamaj)\nMemco\nMemco Cross Road\nMemco Cross Road (BRT)\nMemnagar Gam\nMenarav Hall\nMental Corner\nMental Hospital Corner\nMepal County\nMerudham Jain Temple\nMeshvo River Bridge\nMetro Mall\nMetro Station\nMetshow Ltd.\nMevad Palace\nMevada Green Party Plot (Shri Ram Chowk)\nMilitary Mess Office\nMill Owners Association\nMillatnagar\nMirambika High School\nMirjapur Patiya\nMiroli Crossroad\nMiroli crossroad\nMiroli Gam\nMithakhali\nModern Dennis (Pilupura Cross Road)\nModern School\nMohannagar\nMohmadi Society\nMoraiya Gam Cross Road\nMorlidhar Society (BRT)\nMotera Crossroad BRT\nMotera Gam\nMotera Road\nMother Dairy\nMoti Bhoyan Chokdi\nMoti Bhoyan S.T. Stand\nMotiKhai\nMotipura Chokdi(Sanand)\nMotipura Gam\nMount Carmel School\nMrudul Park\nMukesh Industry (BRTS)\nMukeshnagar\nMukhini Chali\nMukteshwar Mahadev\nMuktidham\nMuktidham (Sanand)\nMuktidham Jain Derasar\nMuktjivan Vidya Mandir\nMumatpura Approach\nMumtpura Cross Road\nMuni Ashram\nMunicipal Chal (Memco)\nMunicipal Chal (S.T.)\nMunicipal Corporation Office (BRT)\nMunicipal Garden\nMunicipal North Zone Office (BRT)\nMunicipal Octroinaka (Dholka)\nMunicipal Octroinaka (Nikol)\nMunicipal Prathmik School\nMunicipal Quarters (CG Road)\nMunicipal Slum Quarters\nMunicipal Snanagar (Sabarmati)\nMunicipal Staff Quarters\nMunicipal Zonal Office (Viratnagar)\nMurlidhar Farm\nMurlidhar Society\nMurugappa Morgan Thermal Ciramic\nMuseum (Sanskar Kendra)\nN R Patel Park\nN.I.A. Hall\nN.I.D.Corner (Museum)\nN.R. Patel Park\nNadi Darwaja\nNadoli Patiya\nNagari Hospital\nNagarjun Ayurvedic Pharmacy\nNagarvel Hanuman\nNageshwar Farm\nNaklang Ashram\nNaklang Mahadev Mandir\nNakoda Apartment\nNakshatra Estate\nNakshatra Industries\nNalsarovar Cross Road\nNamaste Circle Sector-30\nNamdar Farm\nNana Chiloda\nNana Chiloda (Muni. Octroi)\nNand Apartment\nNand Bungalows\nNandanvan Society\nNandavan Farm\nNandej-Barejadi Gam\nNandej-Barejadi Railway Station\nNandi Gram Farm\nNarannagar\nNaranpura\nNaranpura Char Rasta\nNarayan Bungalows\nNarayan Chambers\nNarayan Dham\nNarayan Muni Sppiners\nNarayan Vidyalay\nNarayana Hospital (BRT)\nNarayannagar\nNarayannagar Society\nNarendra Modi Stadium\nNari Sanrakshan Gruh\nNarimanpura\nNarmada Canal\nNarmada Vasahat\nNarnarayan Complex\nNarnarayan Party Plot\nNaroda\nNaroda Fruit Market (BRT)\nNaroda Gam\nNaroda Industrial Township (MuthiyaGam)\nNaroda Railway Station\nNaroda Road Approach\nNaroda S.T.Workshop\nNarol Circle\nNarol Circle (BRTS)\nNarol Court\nNarol Gam\nNarol Turning\nNarsinhji\nNasmed Chokdi\nNataraj Cinema\nNataraj Shopping Centre\nNational Cloth Mills\nNatraj Farm\nNaumaan Plaza\nNava Dhor Bazar\nNava Vadaj\nNava Vadaj Police Chowki\nNava Vatva Gram Panchayat\nNavapura Cross Road\nNavapura Gam (Gate)\nNavarangpura\nNavarangpura Gam Cross Road\nNavi Bhagol\nNavi Chal\nNavi Vasahat\nNavjivan Blocks\nNavjivan Flats\nNavkar Apartment\nNavkar Farm\nNavrang Circle\nNavrang School\nNavroji Hall (Chandralok)\nNavsari Lat\nNavyug Char Rasta(Vishvakarma Chowk)\nNawa Dhara (Prantiya Fanta)\nNayannagar\nNeelkanth Villa Bungalows\nNehru Chokdi\nNehru Park (Vastrapur Talav)\nNehrunagar BRTS\nNehrunagar Char Rasta\nNeminath Derasar(Gomtipur)\nNenpur Chokdi\nNenpur Gam\nNenpur Railway Station\nNetajinagar\nNew Anaj Bazar\nNew Cloth Market\nNew Cotton Mill\nNew India Colony (Kelavani Dham)\nNew India Colony (Nikol)\nNew Maruti Society\nNew Nikita Park\nNew Ranchhodraynagar\nNew Ranip (G.S.T.Crossing)\nNew Ritanagar\nNew Silk Mills\nNew Vatva Primary School\nNew York Complex\nNidharad Gam\nNigam Society\nNihal Farm\nNika Tubes\nNikol Fire Station\nNikol Gam\nNikol Kathvada Ring Road\nNikol Kathwada Ring Road\nNikol Police Station\nNil Complex (Nandanvan Apartment)\nNil Enterprise\nNilamkunj\nNilay Apartment\nNilkanth Bungalows\nNilkanth Bungalows (ISRO Colony)\nNilkanth Kutir\nNilkanth Mahadev\nNilkanth School\nNilkanthpura\nNipon Agro\nNiranjan Society\nNirankari Hall\nNirant Chokdi\nNirant Park (Tilak Park)\nNirantnagar\nNirma\nNirma Farm\nNirma Institute Of Technology\nNirma University\nNirma Vidhyavihar\nNirmal Sarovar\nNirmal Sarovar Bungalows\nNirman High School\nNirman Tower (Sattadhar)\nNirman Tower (Sola)\nNirmanbhavan Crossroad\nNirnaynagar Garnala\nNirumani Samadhi\nNisha Farm\nNishan Residency\nNishan Status\nNitco Tiles\nNityanand Ashram\nNityanand Baug\nNobal School\nNobalnagar\nNutan Mills\nNutan Society\nNyaymandir Sanand\nO.N.G.C. Office\nOad Gam\nOad Meldi Matanu Mandir\nOakdel Avenue (Nilkanth Residency)\nOcean Party Plot\nOctroinaka (Sanyojannagar Society)\nOdhav Cross Road\nOdhav Fire Station (BRT)\nOdhav Gam Approach\nOdhav Panjarapol\nOdhav Panjrapol\nOdhav Police Choki\nOdhav Talav Gam (BRT)\nOdhav Terminus\nOfficer's Quarters\nOganaj Circle (S.P. Ring Road)\nOganaj Gam\nOgnaj Toll Plaza\nOmkar Bungalows\nOmnagar\nONGC Avani Bhavan BRT\nONGC Gate\nOrachid Sky\nOrachid Wally\nOrchard Char Rasta\nOrchards\nOrnet Park(Oxyzen Park)\nOscar Cashew Private Ltd.\nOtajina Chhapara\nOxygen Park\nP&T Quarters (Shahalam)\nP.D.P.U. Cross Road\nP.D.Pandya College\nP.R. Enterprise\nP.W.D. Stand\nP.W.D. Workshop\nPadamshali Soc.(Virat Nagar)\nPadmaprabhunagar\nPagar Kendra School\nPagathiya\nPakwan\nPalaiya Gam\nPaldi\nPaldi Metro Station\nPaldi-Kankaj Gam\nPaliyad Nagar\nPallav Society\nPalodiya Gam\nPalodiya panini taki\nPalodiya Patiya\nPalsana Gam\nPanch Kuva Darwaja\nPanchdev Mandir\nPancheshwar Mahadev\nPanchgini Society\nPanchkuva\nPanchmukhi Hexa\nPanchshil Society\nPanchshlok Residency\nPanchvati\nPanchvati Bungalows\nPandit Dindayal Nagar - 2\nPani ni Taanki (Vatva)\nPanini Taanki\nPanini Tanki (Moti Bhoyan Chokdi)\nPanjarapol\nPanjarapol Post Office\nPanjrapole Char Rasta BRT\nPaper Mill\nParab\nParab Farm\nParam-22\nParameshwar-5\nParas Galaxy\nParas Hotel\nParas Nagar\nParasnagar\nPardhol Cross Road\nPardhol Gam\nPariharnagar\nParijat Aavas\nParijat Bungalows\nParijat Heights\nParijat Vishwas\nParikshitlalnagar\nParimal Garden\nParmarnu Garnalu\nParmeshwar Park\nParshwanath Township\nParshwanathnagar\nParsi Agiyari\nPartheshwar Mahadev\nPassport Office\nPasunj Canal\nPasunj Gam\nPatel Alayam\nPatel Farm\nPatel Mills\nPatel Society\nPatel Wadi\nPathikasram\nPatrakar Colony (Vijaynagar)\nPatravali Chali\nPavapuri\nPharma Lab\nPharmez Pharma\nPhool Jogni Mata Mandir\nPickers Factory\nPimpaleshwar Mahadev\nPiplaj Gam\nPipleshwar Society\nPirana crossroad\nPirana Gam\nPirana Plant\nPirana Vad\nPirkamal Masjid\nPlatinum Hotel\nPlatinum Plaza\nPleasure Club\nPolaris Limited\nPolice Academy\nPolice Adhishak ni kacheri\nPolice Commissioner Office\nPoly Fabrics\nPoojan Farm\nPopatkaka House\nPorbandar Road Lines\nPower House\nPower House Crossing\nPower House Staff Quarters\nPrabhahanuman Mandir (Trimandir)\nPrabhat Chowk\nPrabhu Nagar\nPrabhudas Thakkar College\nPrabhupura\nPragati Society\nPragatinagar\nPrahlad Park\nPrahladnagar Cross Road\nPrahladnagar Garden\nPrajapatino Kuvo\nPrakash College\nPrakash High School (Bareja)\nPrakash Hindi High School\nPrakash Vidhyalay (Isanpur)\nPrakash Vidhyalaya\nPrakashnagar\nPrakruti Plaza\nPramukh Estate (Rellis Pharma.)\nPramukh Swaminagar (Bapunagar Tollnaka)\nPranshankar Hall\nPratapkunj\nPrathamik Arogya Kendra\nPrathamik Kumar School\nPrathamik School (Vansajda)\nPravinnagar\nPreksha Bharati\nPrem Darwaja\nPrem Margha Farm\nPremchandnagar\nPrerana Bungalows\nPrerana Complex\nPrerna Circle CH-5\nPrerna Rice Mill\nPride Icon\nPrimary Health Centre\nPrime Plaza\nPrince Residency\nPritamnagar\nPriya Cinema\nPruthvi Industrial Park\nPumping Station\nPunam Party Plot\nPunit Ashram\nPunitnagar Cross Road\nPunitnagar Cross road\nPurushottamnagar (Bopal)\nPurushottamnagar (Nava Vadaj)\nPurushottamnagar Corner\nPurvadeep Society (BRTS)\nPushpakunj Tenement\nPushpakunj-Shukladada Chowk\nPuskar Industries\nPyramid Pvt. Ltd.\nQuarry Plant\nQuick Metal Industries\nR.C. Technical (Rear)\nR.C.Technical\nR.Con Engg.\nR.H.Patel College (Ganesh Vidyalay)\nR.K.Industries\nR.N.Food (Kitchen Express)\nR.T.O. (East)\nRabari Colony\nRabari Colony (BRTS)\nRabari Vasahat\nRadha Bag\nRadha Vallabh Mandir\nRadha-Krushna Estate\nRadhakishan Bungalows\nRadhanpur Chokdi\nRadhanpur Society\nRadhaswami Farm\nRadhaswami Satsang (Pardhol)\nRadhaswami Satsang (Ranip)\nRadhe Kishan Bungalows\nRadhe Party Plot\nRadhe Shyam Residency\nRadhe Shyam Tenement\nRadhe Tenement\nRadhe Tenement & Bungalows\nRadhe Upvan\nRadheshyam Colony\nRadheshyam Nagar\nRadheshyam Society\nRadhika Bungalows\nRaghulila Residency\nRahapura\nRaikhad Char Rasta (BRT)\nRailway Colony (Kali Bridge Cross Road)\nRailway Colony (Maninagar)\nRailway Colony Hospital\nRailway Crossing\nRailway Crossing (Maninagar)\nRailway Garnala\nRailway Garnalu\nRailway School\nRailway Siding\nRaipur Darwaja\nRaj Granite\nRaj Mandir Society\nRaja Palace (Chakshu Bank)\nRajavi Opal\nRajavir\nRajdeep Park\nRajdeep Society\nRajdhani Tenement\nRajendra Eng.\nRajendra Park\nRajeshwari Society\nRajhans Society\nRajiv Gandhi Bhavan\nRajivnagar\nRajivnagar (Chandkheda)\nRajkamal Park\nRajmandir Society\nRajnagar Society\nRajnagar Vandar vat Talav Turning\nRajnagar Vandar Vat Talav Turning\nRajoda Gate\nRajoda Patiya\nRajpath Club\nRajpath crossroad\nRajpur Tollnaka\nRajratna Society\nRakanpur Char Rasta\nRakhiyal\nRaksha Shakti Circle\nRaman ni Chali\nRamanand Kot\nRamapir Mandir (Chanakyapuri)\nRamapir nu Mandir\nRamapirno Tekro\nRambag\nRambhaino Kuvo\nRamdev Masala\nRamdev Nagar\nRamdev Pir Mandir\nRamdevnagar\nRamdevnagar BRT\nRamdevpir Mandir\nRamdevpir nu Mandir\nRameshwar Bungalows\nRameshwar Park (BRTS)\nRamji Bhagat Chowk (Satyamnagar)\nRamji Mandir\nRamkrushna Apartment\nRamnagar\nRamnagar Cross Road\nRamnagar Patiya\nRamol Gam\nRamol Gam Talav\nRamol Patiya\nRampura\nRampura Gam\nRamrajyanagar\nRamrajyanagar (BRTS)\nRamtujino Kuvo\nRamwadi (Isanpur)\nRamwadi (Nirnaynagar)\nRanasan\nRanasan Circle\nRanasan Toll Tax\nRancharda Gam\nRanchodpura Cross Road\nRangjyot Society\nRanip Gam\nRanip ST Bus Stand\nRanipur Cross Road\nRanipur Road\nRanna Park\nRannapark Society\nRaska Check Post\nRaska Patiya\nRasraj Jekport\nRatanba Vidyalay\nRatanpur\nRatnakar Verte\nRatnaraj Homes\nRatnasagar Heights\nRatnasagar Society\nRavalwas\nRavi Farm\nRavi Tenement\nRaypur Darwaja (BRT)\nRaypur Gam\nRaypur Mills\nRaysan\nReno Vision Export\nRentiyawadi\nRiddhi Siddhi Bungalows (Ashapura Motors)\nRinku Flats\nRitanagar\nRohidasnagar\nRoopa Avenue\nRopda Chokdi\nRopda Gam\nRoyal Arcade\nRoyal Galaxy\nRoyal Tiles\nRoza\nRTO Circle\nRuby Coach Builders\nRudra Industrial Park\nRudra Stone\nRudreshwar Mahadev\nRukshmaniben Hospital\nRupavati Gam\nRupavati Paru\nRushbhnagar\nS.B. Farm\nS.D. Paints\nS.M.School\nS.P. Ring road (Bopal)\nS.P. Ring Road (Cargo Motors)\nS.P. Ring Road (Dahegam Circle)\nS.P. Ring road (Karai Cross road)\nS.P. Ring Road (Paghadi Sheth Farm)\nS.P. Ring Road (Ramol)\nS.P. Ring Road (Shilaj Circle)\nS.P. Ring Road (Zundal)\nS.P. Square (Bavlu)\nS.P.Cross Road (Abadnagar)\nS.P.Ring Road\nS.P.Ring Road (Kamod)\nS.P.Ring Road (Odhav Gidc)\nS.P.Ring Road (Odhav)\nS.P.Ring Road (Odhav-GIDC)\nS.P.Ring Road (Pushp Residency)\nS.P.Ring Road (Sanathal)\nS.P.Ring Road (Sughad)\nS.P.Ring Road(Oganaj)\nS.R.P. Campus(City Center)\nS.R.P. Quarters\nS.T. Stand\nS.T.Workshop (Chandola)\nS.T.Workshop (Naroda)\nSaanket Bungalows-1\nSabar Flats\nSabarmati 'D' Cabin\nSabarmati Police Chowki BRT\nSabaspur Canal\nSabaspur Gam\nSadani Dhabi\nSadashiv Mahadev\nSadbhavna Ind. Park\nSadhanabhavan Brahmakumari\nSadhi Mata nu Mandir\nSadhiMata nu Mandir\nSadvichar Eye Hospital\nSafal Parisar\nSaga Complex\nSagar Sangeet Complex-1\nSahaj Prime\nSahajanand Bungalows (Science City)\nSahajanand Bungalows (Tarveni Vidyalay)\nSahajanand Bunglows (Chandkheda)\nSahajanand Bunglows (Thaltej)\nSahajanand Business Park\nSahajanand College\nSahajanand Park\nSahyadri Bungalows\nSahyog Hospital (S.P.Ring Road)\nSai chowk\nSai Duplex\nSai Sneh Residency\nSaibaba Apartment\nSaibaba Chemicals\nSaibaba Mandir\nSaibaba ni Nagari\nSaidham Tenement\nSaijpur\nSaijpur Towers BRT\nSaijpur-Gopalpura Patiya(Chiripal Industries)\nSaiyadni Wadi\nSaiyadwad\nSakar County\nSakar School\nSal Hospital\nSamarath Nagar\nSamarpan Bungalows\nSamarpan Bungalows BRT\nSamarth\nSamarth Society\nSamartheshwar Mahadev\nSamast Brahamkshatriya Society\nSamatva Bungalow\nSamatva Bungalows\nSamir Shitvan (Jamanadas Estate)\nSamras Hostel\nSamratnagar\nSanand (Ghodagadi Stand)\nSanand Cross Road\nSanand Police Station\nSanand Prant Office (Prerna Aakruti)\nSanand S.T. Stand\nSanathal Circle\nSanathal Cross Road\nSanathal Overbridge\nSanathal Railway Overbridge\nSanathal Toll Plaza\nSandesh Farm House\nSandesh Press\nSangath\nSangath Bungalows\nSangath Skys\nSanghavi High School\nSanghmitra Society\nSanidhya Flora\nSanjay Chowk\nSanjay Nagar\nSanjay Tower\nSanjivani Hospital\nSankalp Gwala\nSankalp Icon (Power House)\nSankalp Residency\nSanket Bunglows(Taz Hotel)\nSanskar Society\nSansoli Patiya\nSantej (Shah Alloys)\nSantej Gam\nSantej Tiles\nSantokba Hospital\nSantoor\nSanyas Ashram\nSanyojan Society\nSanyojannagar (Juna Octroi Naka)\nSaranagar\nSarangpur\nSarangpur Darwaja\nSarangpur Darwaja (BRT)\nSarangpur Depot\nSarani Kamdar Society\nSaraspur Char Rasta\nSaraswati Vidyalay\nSaraswatinagar\nSarathi Bunglows\nSardar Bhavan (Gol Limda)\nSardar Chowk\nSardar Party Plot (S.P.Ring Road)\nSardar Patel Chowk\nSardar Patel Colony\nSardar Patel Institute\nSardar Patel Ring Road (Lapkaman)\nSardar Patel Seva Sankul\nSardar Patel Smarak Bhavan\nSardar Patel Square\nSardar Patel Stadium\nSardar Patel Stadium (Metro Station)\nSardar Smruti\nSardarbag\nSardardham\nSardarnagar\nSardarnagar Approach\nSardarnagar Nagar Palika\nSarguna Park\nSarigam Patiya\nSarita Residency (New India Colony)\nSarjan Complex (Madhur Hall)\nSarkari Bor\nSarkari Chavdi\nSarkari Commerce College\nSarkari Engg. College\nSarkari Gochar\nSarkari Press Colony\nSarkari Tubewell\nSarkari Vasahat\nSarkhej Bus Stand\nSarkhej Gam\nSarkhej Railway Crossing\nSarkhej Railway Station\nSarkhej Railway Station (St 31 36 150)\nSarkhej Roza\nSarkhej Sanand Cross Road\nSarkhej-Bavla Circle (Ujala Hotel)\nSarkhej-Gandhinagar Cross Road\nSarkhej-Gandhinagar Highway Circle\nSarovar-4\nSarthak School (Sattadhar Cross Road)\nSarthi Pharma.\nSarvajanik School\nSarvajanik Vidyalay\nSarveshwar Mahadev\nSarvodaynagar\nSatellite Station\nSatkar Society\nSatnam Motors (Bharat Petrolium)\nSattadhar Society\nSatva Sakar\nSatva Sharda Part-1\nSatva Vikas School\nSatvik Hill\nSatya Sagar Society\nSatyaa Square\nSatyagrah Chhavani\nSatyakam Society\nSatyam\nSatyam Complex\nSatyam Status\nSatyamev Hospital\nSatyamnagar\nSatyanarayan Society\nSaujanya Apartment\nSaumya Residency\nSaurabh Society\nSaurabh Vidyalay\nSaurashtra Paints\nSaurashtra Patel Kanya Chatralya\nSaurashtra Patel Samajni Wadi\nSaurath Ortho Surgical\nSavan Bungalows Char Rasta\nSavitaba Farm\nSavya Skyz\nSayona City\nSayona Tilak-1 (Jagatpur)\nSchool\nScience City\nScreenotex\nSector-21\nSedfa Chowkdi\nSeema Colony\nSelyuloz Product\nSen Residency\nSendhani Matanu Mandir\nSentenri\nSentesa GreenLand\nSerono Skylesh\nSeva Sahakari Mandali\nSevi Swaraj\nShaala\nShadbhavna Police Choki\nShah Alloys Factory\nShah Metal Ind.\nShahalam Darwaja\nShahalam Tollnaka\nShaher Kotda\nShahibag Police Chowki\nShahibag Underbridge\nShahibag Underbridge Approach\nShahpur Darwaja\nShahwadi\nShaifali Society\nShailganga\nShaivali Society\nShakti Bungalows\nShakti Farm\nShakti Gardeniya\nShakti Infrastructure & Hot Mix Plant\nShakti Nagar\nShakti Road Lines\nShakuntal Bungalows\nShaligram\nShaligram Lakeview\nShaligram Prime\nShalin Vidhyalay\nShan Bungalows\nShankar Bhuvan\nShankarda Hall\nShantika Greens\nShantinath Mahadev (Jay Ambenagar)\nShantipura\nShantipura Cross Road\nShantivan Society\nSharan Sapphire\nSharda Mandir\nSharda Society\nSharda Vidhya Mandir\nShardaben Hospital\nShardanagar\nShastrinagar\nShayona Estate\nShela Gam\nShela-Talav Cross Road\nShelat Bhuvan\nShenbainagar (Sattadhar)\nSherisa Gam\nShilaj Gam\nShilp - 2\nShilp Gram-1\nShilp Shrushti\nShilpi Residency\nShishir Bungalows\nShital Park\nShitalchhaya Society\nShitalnathprabhu Society\nShitiratna Bungalows\nShiv Shakti Society\nShiv Ugati City\nShivadhin Industrial Park\nShivaji Chowk\nShivalay Heights\nShivalaya Satatv\nShivam Auto Mall\nShivam Awas\nShivam Cricket Hub\nShivashish\nShivatva Industrial Park\nShivdham\nShivdhara\nShivdhara Flats\nShivdharm Farm\nShivnagar\nShivnagar Society\nShivpura Lat\nShivranjni Society\nShivshakti Nagar (Chandkheda)\nShivshakti Nagar (Jivraj)\nShivshakti Nagar BRT\nShivshakti Society\nShlok Parisar\nShraddha Chowk\nShraddhakunj Society\nShradha Payoniyar\nShree Eklingji Residency\nShree Kashi Avenue\nShree Naran Dham\nShree Nivas Organiser\nShree Rajendra shanti vihar\nShree Ram Chowk (New Tragad)\nShree Swaminarayan Vidhyadham\nShree vallabhacharyaji chowk\nShreeji Farm\nShreya Residency\nShreyanshnath Society\nShri Ambe Mata Nu Mandir\nShri Ashrambapu Ashram Cross Road\nShri Balak Cutter\nShri Hajari Matanu Mandir\nShri Harihar Mahadev Mandir\nShri HariKrushan Residency\nShri Krushna Roller Floor Mills\nShri Lambenarayan Ashram\nShri M.P. Pandya High School\nShri Ram Bungalows\nShri Ram Kutir\nShri Ramchandra Mission\nShri Saurashtra Patel Samaj\nShri Shantinath Jain Tirthdham\nShri V.K. Vidyalay\nShridhar Paradise\nShridhar Society\nShriji Residency\nShrikunj Society\nShrimali Society\nShrinagar Mill (Gurudwara)\nShrinagar Mills\nShrinandnagar\nShrinath Apartment\nShrinath Avenue\nShrinath Bungalows\nShrinath Classis\nShrinath Complex\nShrinath Estate\nShrinath Farm\nShrinath Nagar\nShrinathji Haveli\nShriniketan Society\nShriniwas Anviro\nShripad Residency\nShriram Chowk\nShriram Kutir\nShriram Multy Tech.Ltd.\nShrirang Farm\nShrushti Arcade\nShubhAagaman Residency\nShubham Galaxy\nShubham Society\nShubhda Colony\nShubhmangal Society\nShuddodhannagar\nShukan Bungalows\nShukan Complex\nShukan Residency\nShyam Amrut Flat\nShyam Bungalows\nShyam Charan Residency\nShyam Farm House\nShyam Kutir\nShyam Satya\nShyam Villa-2\nShyam-36\nShyamal Char Rasta\nShyamal Cross\nShyamal Park\nShyamaprasad Garib Aawas Yojana\nShyamkunj Society\nShyamvan Farm\nShyamved Residency\nSiddheshwar Ganesh Mandir\nSiddheshwar Mahadev (Air Control Staff Qrtr)\nSiddhi Complex\nSiddhi Vinayak Mandir\nSiddhi Vinayak Tower\nSignor Heritage\nSilp Siddhi Flats\nSilver Oak Club\nSilver Oak University\nSilver Spring\nSilver Spring (Dudhiya Farm)\nSilver Square\nSilver Star\nSilver Star Mall\nSimandhar Complex\nSimran Avenue\nSindhavaimata\nSindhavainagar\nSindhu Bhavan\nSindhu Bhavan Road(Multi level parking)\nSindhubhavan road\nSingarwa Patiya\nSitarambapa Chowk\nSitarambapa Chowk (Gopal Chowk)\nSiyonnagar\nSky City\nSky Eleven\nSky One\nSky Walk\nslam barjzar\nSmruti Mandir\nSmrutivan\nSneh Plaza\nSneh-Plaza\nSociety Ni Chali\nSoham City\nSoham Tower\nSoham Vistara\nSojali Patiya\nSola Bhagwat Vidyapith\nSola Bhagwat Vidyapith Main Gate\nSola Gam\nSola Gam Cross Road\nSola Housing Complex\nSola Overbridge\nSola Police Choki\nSoma Textile (National Mills)\nSoma Textiles (BRT)\nSomeshwar Mahadev\nSomeshwar Park\nSomnath Chowk (Chanakyapuri Approach)\nSomnath Mahadev\nSomnath Mahadev (Rameshwar Mahadev)\nSomnath Society\nSomnath Society (Jalaram Mandir)\nSonal Factory\nSonanagar\nSonarda Gam\nSonariya Blocks\nSoni ni Chali\nSoni ni Chali (BRT)\nSonini Chali\nSonini Chali Cross (BRTS)\nSooryavanshi Farm\nSopan co operative Housing\nSoundarya Apartment\nSP Ring Road Approach-Odhav (BRT)\nSport Sankul (Ashvila)\nSri ram multi tech\nSt. Joseph School\nSt. Xaviers College\nSt. Xaviers Corner\nSt. Xaviers English School\nSt. Xaviers High School\nSt. Xaviers School\nStadium Corner\nStar Bazaar BRT\nStatus 55\nStavan Ample\nSteel Factory\nStella Flat\nSterling City BRT\nSterling Club\nSthapatya Heights\nSub Station\nSubhash Chowk\nSubhashnagar\nSubhmerita\nSuchita Apartment (Vijay Char Rasta)\nSudarshan Bungalows\nSudhhal Circle\nSuez Farm\nSuez Farm Approach\nSuez Farm Office\nSuez Pumping Station And Plant\nSuez Treatment Plant\nSughad Metro Station\nSukan Residency\nSukh Sahitya Heights\nSukharam Mahadev\nSukhipura\nSukhramnagar\nSukhramnagar Pani ni Tanki\nSukruti Packing\nSukruti Vihar (Prerna Flats)\nSuman Royal Industries\nSumneshwar Mahadev\nSun And Step Club\nSun city\nSuncity\nSundaram Awas Yojana (Vastral)\nSundarnagar (Sundarvan Society)\nSunil Society\nSunrise Homes\nSunRiyal Homes\nSupath Society\nSupercity Complex\nSupercity Gate\nSuprajit Company\nSurabhi Society (Nirant Chokdi)\nSuramy Gold\nSurbhi Residency\nSurdhara Bunglows\nSurdhara Circle\nSurdhara Society\nSureliya Estate\nSuril Villa\nSurjit Road Lines\nSurya Company\nSurya Kiran Bungalows\nSurya Kiran Society\nSuryan Hope Town\nSuryoday Society\nSuvarna Bungalows\nSuvrandham Avenue\nSwagat Bungalow BRT\nSwagat Bungalows\nSwagat City\nSwagat Green Villa\nSwagat Greenville\nSwagat Industrial Park\nSwagat Industries\nSwami Narayan Nagar (Nikol)\nSwami Vivekanand Chowk(Vastral)\nSwami Vivekanand Flats\nSwaminarayan Baug\nSwaminarayan Circle\nSwaminarayan Colony\nSwaminarayan Gurukul\nSwaminarayan High School\nSwaminarayan Mandir\nSwaminarayan Mandir (Jetalpur)\nSwaminarayan Mandir (Maninagar)\nSwaminarayan Mandir (Nava Vadaj)\nSwaminarayan Mandir (Shahibag)\nSwaminarayan Mandir (Sitarambapa Chowk)\nSwaminarayan Mandir (Viratnagar)\nSwaminarayan Paper Mills\nSwaminarayan Park\nSwaminarayan School\nSwaminarayan Society\nSwaminarayannagar\nSwapnil Heights\nSwapnil Industrial Park\nSwarnabhumi-3\nSwarnim Dharti\nSwasar Pravesh-1\nSwastic Platinum\nSwastik Industries\nSwastik Revanta\nSwastik Society\nSwastiknagar\nSwati Society\nSwati Switch Gears\nSystronics\nTaanki\nTaanki (Sadhu Vaswani School)\nTagore Park\nTajpur Cross Road\nTakshashila Vidyalay (Sahyog Vidyalay)\nTakshshila\nTakshshila Bungalows\nTakshshila Habitat\nTalavdi (Bakrol)\nTalavdi (Lalpur Cross Road)\nTalavdi (Lambha)\nTalavdi (Ramol)\nTalavdi (Sardarnagar)\nTalavdi (Thaltej)\nTapi Apartment\nTapovan Circle (S.P.Ring Road)\nTapovan Society\nTarsaniya Gam\nTata Genuine Parts\nTata Motors (Bacha Motors)\nTatanagar\nTatva Beverage\nTejendranagar\nTejendranagar Society\nTelav Gam\nTelav-Shela Cross Road\nTelephone Exchange (A.C.B.Office)\nTelephone Exchange (C.G. Road)\nTelephone Exchange (Naroda)\nTelephone Exchange (Vasna)\nTelephone Training Center (Chharodi)\nTelephone Training Centre (Ambawadi)\nTelephone Training Centre (Chharodi)\nTexell Industry\nThakkarnagar\nThakkarnagar Approach\nThakkarnagar Approach (BRTS)\nThakkarnagar Char Rasta\nThakor vas\nThakor vas (Sanand)\nThakorvas\nThaltej Char Rasta\nThaltej Gam\nThaltej Metro Station\nThaltej-Shilaj Railway Over Bridge\nThe Arena (Abad Dairy)\nThe Creek\nThe River Side Cross Road (Keshvam)\nThirupurnagar Society\nThol Gam (Sardar Chowk)\nTilakbag\nTime Square Grand\nTirth Industrial Park\nTirthbhumi Industrial Park\nTirthbhumi Residency\nTirthbhumi Society\nTirupati Akruti Greens\nTirupati School\nTirupati Stone\nTolaknagar\nTopi Mill\nToran Party Plot\nTorrent Pharma\nTorrent Power\nTragad Gam\nTragad Toll Tax\nTransport House Office\nTri murti Hospital\nTrikampura Patiya\nTrimandir\nTriniti School\nTripura Society\nTrithy Flat\nTrivedi Crafts\nTriveni Farm\nTriveni Park\nTrupti Farm\nTubewell\nTulsi Heights\nTulsi Park\nTulsi Residency\nTulsi Shyam Society\nTulsi Vas\nTurquoise - 4\nU.T.Tex Plast\nUgati Lakeview\nUgati Park Kudasan\nUgatidham\nUgtai Farm\nUjala Circle (Sarkhej Railway Overbridge)\nUlariya\nUma Bhavani Society\nUma Vidyalay\nUmang aditya flat\nUmang Park Society\nUmiya Campus\nUmiya Circle\nUmiya Farm\nUmiya Vas\nUmiya Vidya Sikshan Sankul\nUmiya Vijay Society\nUmiyanagar\nUnali Patiya\nUnder Bridge (Kaka Ka Dhaba)\nUndrel Gam\nUnique City Homes\nUnited Techfab\nUniversal Engg. College\nUniversity\nUniversity Granth Nirman Board\nUplend Golf\nUrmijivan Society\nUsmanabad Gam\nUsmanpura\nUstav Corner\nUttamnagar (Nikol)\nV.K. No Bhaththo\nV.S. Hospital\nVadaj\nVadaj Metro Station\nVadavi Farm\nVadnagar  Patiya\nVadnagar Gam\nVadodar\nVadodara\nVadsar Airforce Station\nVadsar Airforce Station (Vadsar Cross Road)\nVadsar Chokdi\nVadsar Gam\nVadu Talav\nVadwali Chali\nVagheshwari Soc (Chandlodiya Railway Station)\nVahala Sitaram\nVahelal G.E.B.\nVahelal Gam\nVahivati Kacheri\nVaibhav Bungalows\nVaibhav Park\nVaikunth Bungalows\nVaikunthdham\nVaikunthnagar\nVairatnagar (Lotus School)\nVaishali Society\nVaishanavdevi Circle\nVaishnavdevi Mandir\nVaishnodevi Circle(Zydus Life)\nVaishya Sabha\nVakil Bridge\nValad Gam\nValad Highway Cross\nValiba Shopping Center\nValinath Chowk\nVallabh Daining Holl\nVallabh Farm\nVallabh Nagar\nVallabh Nagar (BRT)\nVallabh Park\nVallabhsadan\nVallabhwadi\nVamaj Gam\nVamaj para (indira Nagar)\nVandematram Arcade\nVandematram Icon\nVandevi Bungalows\nVanijya Bhavan\nVanraj Society\nVansajada Gam\nVanzar Patiya\nVarahi Prathamik School\nVarahi Society\nVarsha Farm\nvarsoda ni chali\nVasant Bahar\nVasant Baug Party Plot\nVasant Vihar Society\nVasantnagar\nVasantnagar Township\nVasantwadi\nVashika Aahan\nVashisthanagar\nVasna\nVasodara Gam\nVasodara Paru\nVastral Depo\nVastral Gam\nVastral Gam(Metro Station)\nVastral Metro Station\nVastral Talav\nVastrapur\nVastrapur Railway Crossing\nVatva Cross Road\nVatva Gam\nVatva Industrial Township\nVatva Patiya\nVatva Railway Colony\nVatva Railway Crossing\nVatva Railway Fatak\nVatva Railway Station\nVatva Ring Road\nVatva Turning\nVayna Chokdi\nVed Arcade\nVed Hospital\nVedant Bungalows\nVedant Kadam\nVehlal Gam\nVejalpur\nVejalpur Gam\nVejalpur Road\nVerai Matanu Mandir\nVice Roy Velly\nVicket\nVidhan Sabha - Udhyog Bhavan Crossroad\nVidyanagar High School (Ghuma)\nVidyanagar High School (Usmanpura)\nVihar Farm\nVihatmata nu mandir\nVijay Chowk (Samjuba Hospital)\nVijay Mamra Private Limited\nVijay Mills\nVijay Park (BRTS)\nVijaynagar\nVijaynagar Metro Station\nVijaynagar Railway Crossing\nVikash Gruh\nVimal (Reliance Textile)\nVimal Park\nVimal Tenements\nVinay Vidya Mandir\nVinayak Park\nVinobabhavenagar\nVinobabhavenagar (Pravesh)\nVinobabhavenagar Cross Road\nVinod Texspin\nVinzol Approach\nVinzol Panini Taanki\nVinzol Panini Tanki\nVinzol Patiya\nViratnagar\nViratnagar (BRTS)\nViratnagar Canal (Tapshil Society)\nVirmaya Chowk\nVirmaya Sankul\nVirol Darwaja (Mahemdavad)\nVisalpur Gam S.T. Stand\nVisamo Society\nVisat Circle\nVisat Gandhinagar Junction BRT\nVishal Nagar\nVishal Residency\nVishala Circle\nVishatkrupa Tenement\nVishesh Residency\nVishnudhara Garden\nVishnunagar (Kasturbanagar)\nVishramnagar\nVishv Umiya Dham\nVishvakarma Society\nVishvas City-5\nVishwakarma College Metro (S.M.S. Hospital)\nVishwakarma Mandir\nVishwakarma Sankul\nVishwakarma Society\nVishwakunj Society\nVishwamitra Society\nVishwas City-3\nVistara Flat\nVital Wellness Limited\nVitcos City Bus Stop\nVithhal Plaza\nVitthalnagar\nVitthalnagar Tekro (Ghodasar Rly. Crossing)\nVivaan Elysium\nVivanta Heights\nVivekanand Circle\nVivekanandnagar\nVora na Roza Char Rasta\nVorano Rozo\nVraj Bhumi Bungalows\nVraj Bhumi Tenement\nVraj Residency\nVrajvihar Society\nVrundavan Dham\nVrundavan Farm\nVrundavan Park (Vamaj)\nVrundavan Society\nVyas Vatika (Moni Hotel)\nVyaswadi\nVyayam Vidyalay\nWaliba Shopping Centre\nWanch - Rampur Cross Road\nWanch Gam\nWanch-Dhamatwan Cross Road\nWaste To R.D.F. Plant And Energy\nWestern Prime\nWhite House\nWide Angle\nWillson Printcity\nWireless Quarters (Camp)\nWoman Park\nWonder Cement\nY.M.C.A Club Char Rasta\nY.M.C.A. Club\nYash Bungalows\nYash Motors\nYash Tenement\nYogeshwar Apartment\nYogeshwar Kutir\nYuva Chetna Circle CH-6\nZanab Farm\nZank Gam\nZank Industrial Estate\nZanu Gam\nZanu Patiya\nZarf Dairy\nZion Nest\nZion Skyfield\nZoo Kankariya\nZundal Bus Stand\nZundal Circle\nZydus Cadila\nZydus Research Centre\nZydus School Of Excellance";
 var amtsSeq=0,amtsTimer=null,amtsCurrentGroups=[],amtsCurrentStop=null;
+var amtsCurrentWindow=60,amtsStopResults=[],amtsLetterShown=0,amtsLetterNames=[];
 function isAmtsRoute(route){
   return !!route&&!isBRTS(route)&&!/^GTS-/i.test(route)&&
     !EBUS_SEQ.some(function(e){return e.id===route});
+}
+var amtsDirCache=null;
+function amtsDirectory(){
+  if(amtsDirCache)return amtsDirCache;
+  var byBase={},order=[];
+  AMTS_DIR.split("\n").forEach(function(line){
+    var p=line.split("|");if(p.length<6)return;
+    var base=amtsRouteBase(p[0]);
+    if(!byBase[base]){byBase[base]={base:base,variants:[],trips:0};order.push(byBase[base]);}
+    byBase[base].variants.push({code:p[0],long:p[1],trips:Number(p[2]),
+      stops:Number(p[3]),first:p[4],last:p[5]});
+    byBase[base].trips+=Number(p[2]);
+  });
+  amtsDirCache={byBase:byBase,order:order};
+  return amtsDirCache;
+}
+function amtsVariantRows(group){
+  return group.variants.map(function(v){
+    return '<button type="button" class="amts-variant-row" data-amts-route="'+
+      esc(v.code)+'" aria-label="Open AMTS '+esc(v.code)+', '+esc(v.long)+'">'+
+      '<span class="route-num">'+esc(v.code)+'</span>'+
+      '<span class="route-text"><span class="route-main">'+esc(v.long)+'</span>'+
+      '<span class="route-meta">'+v.trips+' trips/day · '+v.stops+' stops · '+
+      esc(v.first)+'–'+esc(v.last)+' · tap for all stops</span></span></button>';
+  }).join("");
+}
+function amtsBaseDetails(group,open){
+  var main=group.variants.slice().sort(function(a,b){return b.trips-a.trips})[0];
+  var pairs={};group.variants.forEach(function(v){pairs[v.long]=1});
+  var pairCount=Object.keys(pairs).length;
+  return '<details class="amts-base"'+(open?" open":"")+'>'+
+    '<summary><span class="route-num amts-num">'+esc(group.base)+'</span>'+
+    '<span class="route-text"><span class="route-main">'+esc(main?main.long:"")+'</span>'+
+    '<span class="route-meta">'+group.variants.length+' variant'+
+    (group.variants.length===1?"":"s")+' · '+group.trips+' trips/day'+
+    (pairCount>1?" · "+pairCount+" endpoint pairs":"")+'</span></span>'+
+    '<span class="chev">›</span></summary>'+
+    '<div>'+amtsVariantRows(group)+'</div></details>';
+}
+function amtsAccordion(container){
+  if(!container)return;
+  Array.prototype.forEach.call(container.querySelectorAll("details.amts-base"),
+    function(item){
+      item.addEventListener("toggle",function(){
+        if(!item.open)return;
+        Array.prototype.forEach.call(
+          container.querySelectorAll("details.amts-base"),function(other){
+            if(other!==item)other.open=false;});
+      });
+    });
+}
+/* Browse routes: one number band at a time. */
+var AMTS_BANDS=[[1,25,"1–25"],[26,50,"26–50"],[51,75,"51–75"],[76,100,"76–100"],
+  [101,125,"101–125"],[126,150,"126–150"],[151,175,"151–175"],
+  [176,99999,"176+ · feeder/special"]];
+function amtsBandGroups(band){
+  return amtsDirectory().order.filter(function(g){
+    var m=/^(\d+)/.exec(g.base),n=m?Number(m[1]):99999;
+    return n>=band[0]&&n<=band[1];
+  });
+}
+function renderAmtsBands(){
+  $("amtsBands").innerHTML=AMTS_BANDS.map(function(band,i){
+    return '<button type="button" data-amts-band="'+i+'" aria-pressed="false">'+
+      esc(band[2])+' <span class="note">('+amtsBandGroups(band).length+')</span></button>';
+  }).join("");
+}
+function selectAmtsBand(i){
+  Array.prototype.forEach.call($("amtsBands").querySelectorAll("button"),
+    function(b){b.setAttribute("aria-pressed",
+      Number(b.getAttribute("data-amts-band"))===i?"true":"false")});
+  var groups=amtsBandGroups(AMTS_BANDS[i]);
+  $("amtsBandList").innerHTML='<p class="amts-status">'+groups.length+
+    ' route numbers in '+esc(AMTS_BANDS[i][2])+' — tap a number for its variants.</p>'+
+    groups.map(function(g){return amtsBaseDetails(g,false)}).join("");
+  amtsAccordion($("amtsBandList"));
+}
+/* Browse stops: one letter at a time, capped with show-more. */
+function renderAmtsLetters(){
+  var seen={};
+  AMTS_STOP_NAMES.split("\n").forEach(function(n){
+    var c=n.charAt(0).toUpperCase();if(/[A-Z]/.test(c))seen[c]=1;});
+  $("amtsLetters").innerHTML=Object.keys(seen).sort().map(function(c){
+    return '<button type="button" data-amts-letter="'+c+'" aria-pressed="false">'+c+'</button>';
+  }).join("");
+}
+function amtsLetterRows(){
+  var names=amtsLetterNames.slice(0,amtsLetterShown);
+  var html='<div class="st-grid">'+names.map(function(n){
+    return '<button type="button" data-amts-stop="'+esc(n)+'"><span>'+esc(n)+
+      '</span><span class="chev">›</span></button>'}).join("")+"</div>";
+  if(amtsLetterShown<amtsLetterNames.length)
+    html+='<button type="button" class="amts-more" data-amts-letter-more="1">Show more stops ('+
+      amtsLetterShown+' of '+amtsLetterNames.length+' shown)</button>';
+  return html;
+}
+function selectAmtsLetter(letter){
+  Array.prototype.forEach.call($("amtsLetters").querySelectorAll("button"),
+    function(b){b.setAttribute("aria-pressed",
+      b.getAttribute("data-amts-letter")===letter?"true":"false")});
+  amtsLetterNames=AMTS_STOP_NAMES.split("\n").filter(function(n){
+    return n.charAt(0).toUpperCase()===letter;});
+  amtsLetterShown=Math.min(60,amtsLetterNames.length);
+  $("amtsLetterList").innerHTML='<p class="amts-status">'+amtsLetterNames.length+
+    ' stop names starting with '+letter+' — tap one for departures.</p>'+amtsLetterRows();
 }
 function amtsGroups(routes){
   var byKey={},groups=[];
   (routes||[]).filter(function(r){return isAmtsRoute(r.route)}).forEach(function(r){
     var base=amtsRouteBase(r.route),key=base+"|"+norm(r.towards||"");
     if(!byKey[key]){byKey[key]={base:base,towards:r.towards||"",variants:[],
-      departures:0,first:r.first||"",every:null};groups.push(byKey[key]);}
+      departures:0,first:r.first||"",last:r.last||"",every:null};groups.push(byKey[key]);}
     var g=byKey[key];
     if(g.variants.indexOf(r.route)===-1)g.variants.push(r.route);
     g.departures+=Number(r.departures||0);
     if(r.first&&(!g.first||r.first<g.first))g.first=r.first;
+    if(r.last&&(!g.last||r.last>g.last))g.last=r.last;
     if(r.every_min&&(!g.every||r.every_min<g.every))g.every=r.every_min;
   });
   groups.sort(function(a,b){return String(a.first).localeCompare(String(b.first))});
   return groups;
 }
 function amtsDepRows(groups,limit){
+  var rest=amtsCurrentWindow>60;
   return groups.slice(0,limit).map(function(g){
-    var meta="first "+esc(g.first||"—")+
-      (g.variants.length>1?" · "+g.departures+" buses in the next hour · "+
-          esc(g.variants.join(", "))
-        :g.every?" · every ~"+g.every+" min":" · 1 bus in the next hour");
+    var meta=rest
+      ? esc(g.first||"—")+"–"+esc(g.last||"—")+" · "+g.departures+" buses left today"+
+        (g.every?" · every ~"+g.every+" min":"")+
+        (g.variants.length>1?" · "+esc(g.variants.join(", ")):"")
+      : "first "+esc(g.first||"—")+
+        (g.variants.length>1?" · "+g.departures+" buses in the next hour · "+
+            esc(g.variants.join(", "))
+          :g.every?" · every ~"+g.every+" min":" · 1 bus in the next hour");
     return '<button type="button" class="amts-dep" data-amts-route="'+esc(g.base)+
       '" aria-label="Open AMTS route '+esc(g.base)+' towards '+esc(g.towards)+'">'+
       '<span class="route-num amts-num">'+esc(g.base)+'</span>'+
@@ -5079,31 +5294,74 @@ function amtsDepRows(groups,limit){
   }).join("");
 }
 function amtsSetStatus(text){$("amtsStatus").textContent=text}
-function openAmtsSection(scroll){
-  selectStationSection("st-amts");
-  if(scroll)$("st-amts").scrollIntoView({behavior:"smooth",block:"start"});
+/* Put the AMTS answer where the user tapped. A tap inside the answer
+   itself (a departure, a route stop, a nearby stop) keeps it in place;
+   a tap in a folded browse/hub list puts it right below that list; a
+   search puts it back in the search card. It never silently renders
+   up at the top while the user is looking at the bottom. */
+function placeAmtsOutput(anchor){
+  var out=$("amtsOutput");
+  if(anchor&&out.contains(anchor))return;
+  var fold=anchor&&anchor.closest?anchor.closest("#st-amts details.fold"):null;
+  if(fold){
+    fold.parentNode.insertBefore(out,fold.nextSibling);
+    out.classList.add("amts-inline");
+  }else{
+    $("amtsSearchCard").appendChild(out);
+    out.classList.remove("amts-inline");
+  }
+}
+function revealAmtsOutput(){
+  var out=$("amtsOutput"),r=out.getBoundingClientRect();
+  if(r.top>=8&&r.top<window.innerHeight-120)return;
+  var reduce=window.matchMedia&&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  out.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+function markAmtsSelected(anchor){
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#st-amts .amts-selected"),function(b){
+      b.classList.remove("amts-selected");b.removeAttribute("aria-current");});
+  if(anchor&&!$("amtsOutput").contains(anchor)){
+    anchor.classList.add("amts-selected");
+    anchor.setAttribute("aria-current","true");
+  }
+}
+function amtsPlaceholder(title,text){
+  $("amtsResults").innerHTML="";
+  $("amtsDetail").style.opacity="";
+  $("amtsDetail").innerHTML='<div class="card"><div class="amts-route-head">'+
+    '<span class="route-num amts-num">AMTS</span><h3>'+esc(title)+'</h3></div>'+
+    '<p class="amts-status" role="status">'+esc(text)+'</p></div>';
 }
 function renderAmtsStop(d,requestedName){
+  $("amtsDetail").style.opacity="";
   var stop=d.stop||{},name=stop.name||requestedName;
   var lat=Number(stop.lat),lon=Number(stop.lon);
   amtsCurrentStop={name:name,lat:lat,lon:lon};
   amtsCurrentGroups=amtsGroups(((d.timetable||{}).routes)||[]);
+  var rest=amtsCurrentWindow>60;
   var when=d.time&&d.time.from&&d.time.to?d.time.from+"–"+d.time.to+" IST":"next hour";
   var html='<div class="card"><div class="amts-route-head">'+
     '<span class="route-num amts-num">AMTS</span><h3>'+esc(name)+"</h3></div>"+
-    '<p class="amts-status">Next-hour AMTS departures · '+esc(when)+
+    '<div class="amts-window-row" role="group" aria-label="Departure window">'+
+    '<button type="button" data-amts-window="60" aria-pressed="'+(!rest)+'">Next hour</button>'+
+    '<button type="button" data-amts-window="1440" aria-pressed="'+rest+'">Rest of today</button></div>'+
+    '<p class="amts-status">'+(rest?"All AMTS routes from here for the rest of today":
+      "Next-hour AMTS departures")+' · '+esc(when)+
     ' · weekday timetable, unreliable — check the bus board.</p>';
   if(stop.also_matched&&stop.also_matched.length&&norm(name)!==norm(requestedName))
     html+='<p class="amts-status">Showing the feed stop “'+esc(name)+'”.</p>';
   if(amtsCurrentGroups.length){
-    html+='<div id="amtsDepList">'+amtsDepRows(amtsCurrentGroups,10)+"</div>";
-    if(amtsCurrentGroups.length>10)
+    html+='<div id="amtsDepList">'+amtsDepRows(amtsCurrentGroups,12)+"</div>";
+    if(amtsCurrentGroups.length>12)
       html+='<button type="button" class="amts-more" data-amts-more="1">Show all '+
-        amtsCurrentGroups.length+' AMTS routes in the next hour</button>';
+        amtsCurrentGroups.length+' AMTS routes '+(rest?"today":"in the next hour")+'</button>';
   }else{
-    html+='<p class="st-note">No AMTS departures in the timetable for the next hour '+
-      'at this stop. That does not prove AMTS never serves it — try a nearby hub '+
-      'or check the stop board.</p>';
+    html+='<p class="st-note">No AMTS departures in the timetable '+
+      (rest?"for the rest of today":"for the next hour")+
+      ' at this stop. That does not prove AMTS never serves it — try “Rest of today”, '+
+      'a nearby stop below, or check the stop board.</p>';
   }
   html+='<div class="amts-actions">'+
     '<button type="button" class="btn" data-amts-set="from">Set as From</button>'+
@@ -5111,37 +5369,87 @@ function renderAmtsStop(d,requestedName){
   if(isFinite(lat)&&isFinite(lon))
     html+='<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+
       gmaps(name+" AMTS bus stop",lat,lon)+'">Open in Google Maps</a>';
-  html+="</div></div>";
+  html+="</div>";
+  if(isFinite(lat)&&isFinite(lon))
+    html+='<details class="amts-stops-fold" id="amtsNearbyFold">'+
+      '<summary>Nearby AMTS stops ›</summary><div id="amtsNearby">'+
+      '<p class="amts-status">Loading nearby stops…</p></div></details>';
+  html+="</div>";
   $("amtsDetail").innerHTML=html;
+  var fold=$("amtsNearbyFold");
+  if(fold)fold.addEventListener("toggle",function(){
+    if(!fold.open||fold.dataset.loaded)return;
+    fold.dataset.loaded="1";
+    api("stops",{system:"amts",lat:lat,lon:lon,limit:9}).then(function(nd){
+      var near=((nd&&nd.stops)||[]).filter(function(s){
+        return (s.routes||[]).some(function(r){return isAmtsRoute(r)});}).slice(0,8);
+      $("amtsNearby").innerHTML=near.length?near.map(function(s){
+        return '<button type="button" class="amts-dep" data-amts-stop-id="'+esc(s.id)+
+          '" data-amts-stop-label="'+esc(s.name)+'">'+
+          '<span class="route-num amts-num">'+esc(Math.round(s.walk_m||0))+' m</span>'+
+          '<span class="route-text"><span class="route-main">'+esc(s.name)+'</span>'+
+          '<span class="route-meta">'+esc(s.walk_min!=null?s.walk_min+" min walk":"")+
+          (s.routes_count?" · "+s.routes_count+" route variants":"")+
+          '</span></span></button>'}).join("")
+        :'<p class="amts-status">No nearby AMTS stops in the feed.</p>';
+    }).catch(function(){
+      $("amtsNearby").innerHTML='<p class="amts-status">Nearby stops are unreachable right now.</p>';
+    });
+  });
   amtsSetStatus(amtsCurrentGroups.length
     ?"Tap a route number for its variants, first/last bus and stops."
     :"Search another stop or route number.");
 }
-function loadAmtsStop(name,scroll){
+function loadAmtsStop(name,scroll,windowMin,anchor){
   var seq=++amtsSeq;
-  openAmtsSection(scroll);
+  amtsCurrentWindow=windowMin||60;
+  selectStationSection("st-amts");
+  placeAmtsOutput(anchor);markAmtsSelected(anchor);
+  var title=(anchor&&anchor.getAttribute("data-amts-stop-label"))||name;
   $("amtsSearch").value=name;
-  $("amtsResults").innerHTML="";
-  $("amtsDetail").innerHTML="";
-  amtsSetStatus("Loading AMTS departures for "+name+"…");
-  api("departures",{system:"amts",stop:name,window_min:60,limit:50})
+  /* Switching Next hour / Rest of today keeps the current list (dimmed)
+     instead of collapsing it; a fresh tap gets a loading card exactly
+     where the departures will appear. */
+  if(windowMin&&$("amtsDetail").innerHTML)$("amtsDetail").style.opacity=".55";
+  else amtsPlaceholder(title,"Loading AMTS departures…");
+  amtsSetStatus("Loading AMTS departures for "+title+"…");
+  if(scroll)revealAmtsOutput();
+  api("departures",{system:"amts",stop:name,window_min:amtsCurrentWindow,
+    limit:amtsCurrentWindow>60?200:100})
   .then(function(d){
     if(seq!==amtsSeq)return;
-    if(!d||d.error||!d.stop){amtsSetStatus("No AMTS stop found for “"+name+"”.");return}
-    renderAmtsStop(d,name);
+    if(!d||d.error||!d.stop){
+      amtsPlaceholder(title,"No AMTS stop found for “"+title+"”.");
+      amtsSetStatus("No AMTS stop found for “"+title+"”.");return}
+    renderAmtsStop(d,title);
   }).catch(function(){
-    if(seq===amtsSeq)amtsSetStatus("AMTS departures are unreachable right now — try again in a moment.");
+    if(seq!==amtsSeq)return;
+    amtsPlaceholder(title,"AMTS departures are unreachable right now — try again in a moment.");
+    amtsSetStatus("AMTS departures are unreachable right now — try again in a moment.");
   });
 }
 function renderAmtsRoute(d){
+  $("amtsDetail").style.opacity="";
   var route=d.route||"",base=amtsRouteBase(route);
+  var group=amtsDirectory().byBase[base];
   var html='<div class="card"><div class="amts-route-head">'+
     '<span class="route-num amts-num">'+esc(route)+"</span>"+
     "<h3>AMTS "+esc(base)+"</h3></div>"+
     '<div class="amts-live-line">'+liveRouteLine("amts",base,"AMTS "+base)+"</div>";
+  if(group&&group.variants.length>1){
+    html+='<p class="amts-status">All '+group.variants.length+' variants of AMTS '+
+      esc(base)+' — tap one for that direction:</p><div class="amts-siblings">'+
+      group.variants.map(function(v){
+        return '<button type="button" data-amts-route="'+esc(v.code)+
+          '" aria-pressed="'+(v.code===route)+'" title="'+esc(v.long)+'">'+
+          esc(v.code)+"</button>"}).join("")+"</div>";
+  }
   (d.directions||[]).forEach(function(dir){
     var stops=dir.stops||[];
     var origin=stops.length?stops[0].name:"";
+    var peak=null;
+    if(dir.trips_by_hour)Object.keys(dir.trips_by_hour).forEach(function(h){
+      if(!peak||dir.trips_by_hour[h]>peak.n)peak={h:Number(h),n:dir.trips_by_hour[h]};});
     html+='<p class="amts-status"><b>'+esc(origin)+" → "+esc(dir.towards||"")+
       "</b> · timetable unreliable — check the bus board.</p>"+
       '<div class="fact-grid">'+
@@ -5153,11 +5461,14 @@ function renderAmtsRoute(d){
         '</b><span>end-to-end run</span></div>'+
       '<div class="fact"><b>'+esc(dir.stops_count!=null?dir.stops_count:stops.length)+
         '</b><span>stops</span></div></div>';
+    if(peak)html+='<p class="amts-status">Busiest hour: ~'+peak.n+' buses, '+
+      peak.h+":00–"+(peak.h+1)+":00.</p>";
     if(Number(dir.trips_a_day)<=6)
       html+='<p class="st-note">Infrequent route — plan around the first/last times above, not a turn-up-and-go frequency.</p>';
     if(stops.length){
-      html+='<details class="amts-stops-fold"><summary>Stops in order ('+
-        stops.length+') ›</summary><div class="line-body" style="--rail-color:#8a5a12">'+
+      html+='<details class="amts-stops-fold" open><summary>Stops in order ('+
+        stops.length+') — tap a stop for its departures</summary>'+
+        '<div class="line-body" style="--rail-color:#8a5a12">'+
         '<ol class="line-stops">'+stops.map(function(s,i){
           var term=i===0||i===stops.length-1;
           return '<li><button type="button" class="line-stop'+(term?" terminus":"")+
@@ -5169,82 +5480,119 @@ function renderAmtsRoute(d){
   });
   html+="</div>";
   $("amtsDetail").innerHTML=html;
-  amtsSetStatus("Tap a stop for its next-hour AMTS departures, or search another route.");
+  amtsSetStatus("Tap a stop for its AMTS departures, a variant above for the other direction, or search another route.");
 }
-function loadAmtsRoute(route,scroll){
+function loadAmtsRoute(route,scroll,anchor){
   var seq=++amtsSeq;
-  openAmtsSection(scroll);
+  selectStationSection("st-amts");
+  placeAmtsOutput(anchor);markAmtsSelected(anchor);
   $("amtsSearch").value=route;
-  $("amtsResults").innerHTML="";
-  $("amtsDetail").innerHTML="";
+  amtsPlaceholder("AMTS "+route,"Loading route, first/last bus and stops…");
   amtsSetStatus("Loading AMTS route "+route+"…");
+  if(scroll)revealAmtsOutput();
   api("route",{system:"amts",route:route}).then(function(d){
     if(seq!==amtsSeq)return;
     if(d&&d.route&&d.directions){
       if(isBRTS(d.route)){
+        amtsPlaceholder("AMTS "+route,route+" is a Janmarg BRTS route, not AMTS — see the BRTS selection above.");
         amtsSetStatus(route+" is a Janmarg BRTS route, not AMTS — see the BRTS selection above.");
         return;
       }
       if(!isAmtsRoute(d.route)){
+        amtsPlaceholder("AMTS "+route,route+" is not an AMTS route in this feed.");
         amtsSetStatus(route+" is not an AMTS route in this feed.");
         return;
       }
       renderAmtsRoute(d);return;
     }
-    var err=d&&d.error?String(d.error):"";
-    var similar=err.split(/similar:?/i)[1]||"";
-    var variants=similar.split(/[,\s]+/).map(function(v){return v.trim()})
-      .filter(function(v){return v&&isAmtsRoute(v)});
-    /* Keep the list to this number's variants, capped — never a dump. */
-    variants=variants.filter(function(v){
-      return amtsRouteBase(v)===amtsRouteBase(route)||
-        v.toLowerCase().indexOf(route.toLowerCase())===0;
-    }).slice(0,8);
-    if(variants.length){
-      $("amtsResults").innerHTML='<p class="amts-status">AMTS '+esc(route)+
-        ' runs as direction/variant codes — pick one:</p>'+
-        '<div class="amts-variant-grid">'+variants.map(function(v){
-          return '<button type="button" data-amts-route="'+esc(v)+'">'+esc(v)+"</button>";
-        }).join("")+"</div>";
-      amtsSetStatus("The part before the hyphen is the number on the bus; check the destination too.");
-      return;
-    }
+    /* Not an exact variant: show every matching number from the
+       directory, grouped — never a capped similar-list. */
+    if(renderAmtsRouteMatches(route))return;
+    amtsPlaceholder("AMTS "+route,"No AMTS route “"+route+"” found. Try a stop name, or a number such as 66/3.");
     amtsSetStatus("No AMTS route “"+route+"” found. Try a stop name, or a number such as 66/3.");
   }).catch(function(){
-    if(seq===amtsSeq)amtsSetStatus("AMTS route data is unreachable right now — try again in a moment.");
+    if(seq!==amtsSeq)return;
+    amtsPlaceholder("AMTS "+route,"AMTS route data is unreachable right now — try again in a moment.");
+    amtsSetStatus("AMTS route data is unreachable right now — try again in a moment.");
   });
 }
-function runAmtsSearch(raw,scroll){
+function amtsRouteMatches(q){
+  var needle=String(q||"").trim().toLowerCase();
+  if(needle.length<1)return [];
+  return amtsDirectory().order.filter(function(g){
+    return g.base.toLowerCase()===needle||
+      g.base.toLowerCase().indexOf(needle)===0;
+  });
+}
+function renderAmtsRouteMatches(q){
+  var matches=amtsRouteMatches(q);
+  if(!matches.length)return false;
+  var exact=matches.filter(function(g){
+    return g.base.toLowerCase()===String(q).trim().toLowerCase();});
+  $("amtsDetail").innerHTML="";$("amtsDetail").style.opacity="";
+  $("amtsResults").innerHTML='<p class="amts-status">'+
+    (exact.length?"AMTS "+esc(exact[0].base)+" runs as "+exact[0].variants.length+
+      " direction/variant codes — tap one for first/last bus and all stops:"
+      :matches.length+" AMTS route numbers start with “"+esc(q)+"” — tap a number, then a variant:")+
+    "</p>"+matches.map(function(g){
+      return amtsBaseDetails(g,exact.length===1&&g===exact[0]);}).join("");
+  amtsAccordion($("amtsResults"));
+  amtsSetStatus("The part before the hyphen is the number on the bus; check the destination too.");
+  return true;
+}
+function amtsStopResultRows(limit){
+  return amtsStopResults.slice(0,limit).map(function(p){
+    return '<button type="button" class="st-result" data-amts-stop="'+esc(p.name)+
+      '"><span>'+esc(p.name)+
+      (p.trips_a_day?' <span class="note">· '+p.trips_a_day+' trips/day</span>':"")+
+      '</span><span class="tags"><span class="tag amts">AMTS departures</span></span></button>';
+  }).join("");
+}
+function runAmtsSearch(raw,scroll,anchor){
+  placeAmtsOutput(anchor||null);markAmtsSelected(null);
   var q=String(raw||"").trim();
-  if(q.length<2){
+  if(q.length<2&&!/^[0-9]$/.test(q)){
     amtsSeq++;$("amtsResults").innerHTML="";$("amtsDetail").innerHTML="";
-    amtsSetStatus("Type at least 2 characters. A stop shows its next-hour AMTS departures; a route number shows its variants, first/last bus and stops.");
+    amtsSetStatus("Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.");
     return;
   }
-  if(/^[0-9][0-9A-Za-z\/-]*$/.test(q)&&q.length<=12){loadAmtsRoute(q,scroll);return}
+  /* Exact variant code (66/3-D) opens directly; a bus number or
+     feeder name (66, 66/3, Metro1) lists all its variants from the
+     directory, grouped by number. */
+  var dir=amtsDirectory(),isVariant=dir.order.some(function(g){
+    return g.variants.some(function(v){
+      return v.code.toLowerCase()===q.toLowerCase();});});
+  if(isVariant){loadAmtsRoute(q,scroll,anchor);return}
+  if(/^[0-9]/.test(q)||/^(metro|feeder|ml|pf|rf)/i.test(q)){
+    selectStationSection("st-amts");$("amtsDetail").innerHTML="";
+    if(renderAmtsRouteMatches(q))return;
+    amtsSetStatus("No AMTS route number starts with “"+q+"”. Browse routes by number below, or search a stop name.");
+    $("amtsResults").innerHTML="";return;
+  }
   var seq=++amtsSeq;
-  openAmtsSection(scroll);
+  selectStationSection("st-amts");
   $("amtsDetail").innerHTML="";
   amtsSetStatus("Searching AMTS stops for “"+q+"”…");
-  api("stops",{system:"amts",q:q,limit:12}).then(function(d){
+  api("stops",{system:"amts",q:q,limit:25}).then(function(d){
     if(seq!==amtsSeq)return;
-    var seen={},places=((d&&d.places)||[]).filter(function(p){
+    var seen={};
+    amtsStopResults=((d&&d.places)||[]).filter(function(p){
       if(!p||!p.name||!inArea(Number(p.lat),Number(p.lon)))return false;
       var ids=p.stop_ids||[];
       if(ids.length&&ids.every(function(id){return /^GTSL_/i.test(id)}))return false;
-      var k=norm(p.name);if(seen[k])return false;seen[k]=true;return true;
-    }).slice(0,8);
-    if(!places.length){
+      var k=norm(p.name)+"|"+Number(p.lat).toFixed(3)+"|"+Number(p.lon).toFixed(3);
+      if(seen[k])return false;seen[k]=true;return true;
+    });
+    if(!amtsStopResults.length){
       $("amtsResults").innerHTML="";
-      amtsSetStatus("No bus stop matches “"+q+"”. Try a shorter name, or a route number such as 66/3.");
+      amtsSetStatus("No bus stop matches “"+q+"”. Try a shorter name, browse stops A–Z below, or a route number such as 66/3.");
       return;
     }
-    $("amtsResults").innerHTML=places.map(function(p){
-      return '<button type="button" class="st-result" data-amts-stop="'+esc(p.name)+
-        '"><span>'+esc(p.name)+'</span><span class="tags">'+
-        '<span class="tag amts">AMTS departures</span></span></button>';
-    }).join("");
-    amtsSetStatus("Tap a stop for its next-hour AMTS departures. Shared BRTS stops are filtered to AMTS only.");
+    $("amtsResults").innerHTML=amtsStopResultRows(12)+
+      (amtsStopResults.length>12
+        ?'<button type="button" class="amts-more" data-amts-stop-more="1">Show all '+
+          amtsStopResults.length+' matching stops</button>':"");
+    amtsSetStatus("Tap a stop for its AMTS departures. Shared BRTS stops are filtered to AMTS only.");
   }).catch(function(){
     if(seq===amtsSeq)amtsSetStatus("AMTS stop search is unreachable right now — try again in a moment.");
   });
@@ -5265,15 +5613,47 @@ $("amtsPlanToggle").addEventListener("click",function(){
   includeAmts=!includeAmts;paintAmtsToggles();
 });
 paintAmtsToggles();
+renderAmtsBands();
+renderAmtsLetters();
 document.addEventListener("click",function(e){
+  var bandBtn=e.target.closest?e.target.closest("[data-amts-band]"):null;
+  if(bandBtn){selectAmtsBand(Number(bandBtn.getAttribute("data-amts-band")));return}
+  var letterBtn=e.target.closest?e.target.closest("[data-amts-letter]"):null;
+  if(letterBtn){selectAmtsLetter(letterBtn.getAttribute("data-amts-letter"));return}
+  var letterMore=e.target.closest?e.target.closest("[data-amts-letter-more]"):null;
+  if(letterMore){
+    amtsLetterShown=Math.min(amtsLetterShown+120,amtsLetterNames.length);
+    var list=$("amtsLetterList");
+    list.innerHTML='<p class="amts-status">'+amtsLetterNames.length+
+      ' stop names — tap one for departures.</p>'+amtsLetterRows();
+    return;
+  }
+  var windowBtn=e.target.closest?e.target.closest("[data-amts-window]"):null;
+  if(windowBtn&&amtsCurrentStop){
+    loadAmtsStop(amtsCurrentStop.name,false,
+      Number(windowBtn.getAttribute("data-amts-window")),windowBtn);return;
+  }
   var routeBtn=e.target.closest?e.target.closest("[data-amts-route]"):null;
-  if(routeBtn){loadAmtsRoute(routeBtn.getAttribute("data-amts-route"),true);return}
+  if(routeBtn){loadAmtsRoute(routeBtn.getAttribute("data-amts-route"),true,routeBtn);return}
+  var stopIdBtn=e.target.closest?e.target.closest("[data-amts-stop-id]"):null;
+  if(stopIdBtn){
+    loadAmtsStop(stopIdBtn.getAttribute("data-amts-stop-id"),true,null,stopIdBtn);
+    $("amtsSearch").value=stopIdBtn.getAttribute("data-amts-stop-label")||"";
+    return;
+  }
   var stopBtn=e.target.closest?e.target.closest("[data-amts-stop]"):null;
-  if(stopBtn){loadAmtsStop(stopBtn.getAttribute("data-amts-stop"),true);return}
+  if(stopBtn){loadAmtsStop(stopBtn.getAttribute("data-amts-stop"),true,null,stopBtn);return}
   var queryBtn=e.target.closest?e.target.closest("[data-amts-query]"):null;
   if(queryBtn){
     var q=queryBtn.getAttribute("data-amts-query");
-    openAmtsSection(true);$("amtsSearch").value=q;runAmtsSearch(q,false);return;
+    selectStationSection("st-amts");$("amtsSearch").value=q;
+    runAmtsSearch(q,false,queryBtn);
+    $("amtsSearchCard").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  var stopMore=e.target.closest?e.target.closest("[data-amts-stop-more]"):null;
+  if(stopMore){
+    $("amtsResults").innerHTML=amtsStopResultRows(amtsStopResults.length);return;
   }
   var moreBtn=e.target.closest?e.target.closest("[data-amts-more]"):null;
   if(moreBtn){
