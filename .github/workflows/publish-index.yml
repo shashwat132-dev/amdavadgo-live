@@ -1,0 +1,37 @@
+name: Publish index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, subprocess
+          old = pathlib.Path('index.html').read_text()
+          new = pathlib.Path('amdavadgo-live.html').read_text()
+          assign = r'var MAPPLS_KEY_PLACEHOLDER\s*=\s*"([^"]+)"'
+          candidates = [m.group(1) for m in re.finditer(assign, old)]
+          key = next((c for c in candidates if c != 'MAPPLS_KEY_PLACEHOLDER'), None)
+          if key is None:
+              hist = subprocess.check_output(['git','log','--all','-p','-S','MAPPLS_KEY_PLACEHOLDER','--','index.html','amdavadgo-live.html'], text=True)
+              vals = [m.group(1) for m in re.finditer(assign, hist)]
+              key = next((c for c in vals if c != 'MAPPLS_KEY_PLACEHOLDER'), None)
+          assert key, 'existing key assignment not found'
+          pattern = r'(var MAPPLS_KEY_PLACEHOLDER\s*=\s*")MAPPLS_KEY_PLACEHOLDER(")'
+          new2, n = re.subn(pattern, lambda mm: mm.group(1) + key + mm.group(2), new, count=1)
+          assert n == 1, 'placeholder assignment not found exactly once'
+          pathlib.Path('index.html').write_text(new2)
+          pathlib.Path('amdavadgo-live.html').unlink()
+          print('placeholder assignment replaced; other occurrences untouched')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html amdavadgo-live.html
+          git commit -m "Publish index update"
+          git push
