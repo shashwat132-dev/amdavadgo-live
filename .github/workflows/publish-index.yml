@@ -26,12 +26,11 @@ jobs:
               sys.exit('Quoted Mappls placeholder assignment not found in amdavadgo-live.html')
           variables = sorted({name for name, quote in assignments})
           for name in variables:
-              match = re.search(r"\b" + re.escape(name) + r"\s*=\s*(['\"])([^'\"\r\n]+)\1", old)
-              if not match:
-                  sys.exit('Existing key assignment not found for the placeholder variable')
-              value = match.group(2)
-              if not value or value == placeholder:
-                  sys.exit('Existing key assignment is empty or still a placeholder')
+              values = [m.group(2) for m in re.finditer(r"\b" + re.escape(name) + r"\s*=\s*(['\"])([^'\"\r\n]+)\1", old)]
+              candidates = [v for v in values if v != placeholder and len(v) >= 8 and not any(c.isspace() for c in v)]
+              if not candidates:
+                  sys.exit('Existing non-placeholder key assignment not found for the placeholder variable')
+              value = candidates[-1]
               pattern = re.compile(r"(\b" + re.escape(name) + r"\s*=\s*(['\"]))" + placeholder + r"(\2)")
               new, count = pattern.subn(lambda m: m.group(1) + value + m.group(3), new)
               if count == 0:
