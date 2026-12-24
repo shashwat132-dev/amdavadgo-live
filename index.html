@@ -972,7 +972,7 @@ details.fold .fold-title .ls-main{flex:1}
     AMTS/BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Independent prototype, not affiliated with AMC/AJL/GMRC/GGTSL.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
-    Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate; BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Walk distances on the result cards are straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (Mappls walking routing first, OpenStreetMap pedestrian routing — © OpenStreetMap contributors — as fallback) and shows that route's true distance, time and turn-by-turn directions — allow that longer figure, not the card's. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+    Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate; BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Walk distances on the result cards are straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors) and shows that route's true distance, time and turn-by-turn directions — allow that longer figure, not the card's. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).
   </footer>
 </div>
@@ -4158,33 +4158,14 @@ function registerFollow(opt){
    (that is all the planner knows, and it can cut across a park, a
    canal or a housing block — nobody can walk it). When an option is
    selected, each walk stretch is replaced with a pedestrian route
-   that follows roads and paths. Mappls (MapmyIndia) walking routing
-   is tried first — its India path/road data is the best of the
-   options — using the owner's static key, domain-whitelisted to the
-   public site (shashwat132-dev.github.io) with CORS on, paid from
-   the account's free ₹1,000 wallet. When Mappls is unavailable —
-   no key in this build, a different origin (this Space), the wallet
-   exhausted, or any error — the free OpenStreetMap routers take
-   over: Valhalla first, then FOSSGIS OSRM foot routing. If all fail,
-   the dotted line stays but is labelled straight-line-only, with the
-   the step text. The
-   routed distance/time/turns also replace the card's straight-line
-   walk estimate in the follow steps, so the HUD counts down the
-   walk you will really do. Results are cached in memory per
-   endpoint pair; nothing is stored. */
+   that follows roads and paths, from the free OpenStreetMap routers:
+   Valhalla first, then FOSSGIS OSRM foot routing. If both fail,
+   the dotted line stays but is labelled straight-line-only in
+   the step text. The routed distance/time/turns also replace the
+   card's straight-line walk estimate in the follow steps, so the
+   HUD counts down the walk you will really do. Results are cached
+   in memory per endpoint pair; nothing is stored. */
 var walkRouteCache={};
-/* Mappls static key for the "AmdavadGoLive" web app. No real key
-   ships in this Space build (same pattern as the Google key above):
-   replace MAPPLS_KEY_PLACEHOLDER with the console key when
-   publishing to the whitelisted domain, and Mappls walking routes
-   switch on; until then every walk uses the OSM fallback. */
-var MAPPLS_KEY_PLACEHOLDER="MAPPLS_KEY_PLACEHOLDER";
-var mapplsConfigured=!!MAPPLS_KEY_PLACEHOLDER&&
-  MAPPLS_KEY_PLACEHOLDER!=="MAPPLS_KEY_PLACEHOLDER";
-/* Set when Mappls refuses us (bad origin, wallet empty, quota):
-   stop asking for the rest of the session and go straight to OSM,
-   so a dead key never adds latency to every walk. */
-var mapplsDisabled=false;
 function decodePolyline(str,prec){
   var pts=[],lat=0,lon=0,i=0,f=Math.pow(10,prec||6);
   while(i<str.length){
@@ -4235,61 +4216,6 @@ function osrmWalk(a,b){
       distM:route.distance,mins:route.distance/83,directions:[]};
   });
 }
-/* Mappls walking route: route_adv is the only resource the walking
-   profile supports (no region/rtype with it). Coordinates go in the
-   path as lng,lat;lng,lat. The reply is OSRM-shaped: routes[0] with
-   geometry (geojson when asked), distance in metres, duration in
-   seconds, and legs[].steps[] maneuvers. */
-function mapplsWalk(a,b){
-  if(!mapplsConfigured||mapplsDisabled)
-    return Promise.reject(new Error("mappls: not configured"));
-  var url="https://apis.mappls.com/advancedmaps/v1/"+
-    encodeURIComponent(MAPPLS_KEY_PLACEHOLDER)+
-    "/route_adv/walking/"+a[1]+","+a[0]+";"+b[1]+","+b[0]+
-    "?geometries=geojson&overview=full&steps=true";
-  return fetchTimeout(url,{},9000).then(function(r){
-    if(!r.ok){
-      /* 401/403 = key/origin refused, 402/429 = wallet/quota gone:
-         either way Mappls will not answer this session again. */
-      if(r.status===401||r.status===402||r.status===403||r.status===429)
-        mapplsDisabled=true;
-      throw new Error("mappls "+r.status);
-    }
-    return r.json();
-  }).then(function(d){
-    var route=d&&d.routes&&d.routes[0];
-    if(!route||!route.geometry)throw new Error("mappls: no route");
-    var pts;
-    if(typeof route.geometry==="string")
-      pts=decodePolyline(route.geometry,5);
-    else
-      pts=(route.geometry.coordinates||[]).map(function(c){
-        return [c[1],c[0]]});
-    if(pts.length<2)throw new Error("mappls: empty route");
-    var distM=route.distance,mins=route.duration?route.duration/60:0;
-    if(!distM)throw new Error("mappls: no distance");
-    /* Trust Mappls' duration only at a plausible walking pace;
-       otherwise fall back to this site's 5 km/h (83 m/min). */
-    if(!mins||distM/mins<40||distM/mins>120)mins=distM/83;
-    var dirs=[];
-    (route.legs||[]).forEach(function(leg){
-      (leg.steps||[]).forEach(function(s){
-        if(!s.distance||s.distance<=5)return;
-        var m=s.maneuver||{},text="";
-        if(m.type==="depart")text="Start walking";
-        else if(m.type==="arrive")return;
-        else if(m.modifier==="uturn")text="Make a U-turn";
-        else if(m.modifier&&m.modifier!=="straight")
-          text="Turn "+m.modifier;
-        else text="Continue straight";
-        if(s.name)text+=" onto "+s.name;
-        dirs.push({text:text,distM:Math.round(s.distance)});
-      });
-    });
-    return {pts:pts,distM:distM,mins:mins,directions:dirs,
-      source:"mappls"};
-  });
-}
 function routeWalkSegment(seg){
   if(seg.routed||seg.routeFailed)return Promise.resolve(seg);
   var a=seg.pts[0],b=seg.pts[seg.pts.length-1];
@@ -4317,10 +4243,8 @@ function routeWalkSegment(seg){
     return apply(res);
   }
   if(walkRouteCache[key])return Promise.resolve(apply(walkRouteCache[key]));
-  /* Mappls first, OpenStreetMap (Valhalla, then OSRM) as fallback. */
-  return mapplsWalk(a,b).then(plausible).catch(function(){
-    return valhallaWalk(a,b).then(plausible);
-  }).catch(function(){
+  /* OpenStreetMap pedestrian routing: Valhalla, then OSRM. */
+  return valhallaWalk(a,b).then(plausible).catch(function(){
     return osrmWalk(a,b).then(plausible);
   }).catch(function(){seg.routeFailed=true;return seg});
 }
