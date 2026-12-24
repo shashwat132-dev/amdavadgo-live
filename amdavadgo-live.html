@@ -438,6 +438,19 @@ ol.line-stops li{position:relative}
 .amts-detail{margin-top:12px}
 .amts-detail:empty{display:none}
 .amts-detail .card{margin-bottom:10px}
+/* The AMTS answer follows the tap: searching shows it in the search
+   card, but tapping a hub / A-Z stop / route variant below moves it
+   directly under that folded list instead of jumping back up to the
+   search box at the top. */
+#amtsOutput,#amtsSearchCard{scroll-margin-top:14px}
+#amtsOutput.amts-inline{margin:0 0 10px}
+#amtsOutput.amts-inline .amts-detail{margin-top:0}
+#amtsOutput.amts-inline .amts-results:not(:empty){background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px;
+  margin:0 0 10px}
+#st-amts button.amts-selected{color:#8a5a12;font-weight:800}
+@media (prefers-color-scheme:dark){
+  #st-amts button.amts-selected{color:var(--amber)}}
 .amts-variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
   gap:8px;margin-top:10px}
 .amts-variant-grid button{border:1px solid var(--line);background:var(--bg);
@@ -702,7 +715,7 @@ details.fold .fold-title .ls-main{flex:1}
         stops A–Z, major hubs. Nothing dumps all 804 variants or 2,870 stop
         names on you at once. Timetable and GPS are unreliable, so check the
         bus board (number <i>and</i> destination) before boarding.</p>
-      <div class="card amts-search">
+      <div class="card amts-search" id="amtsSearchCard">
         <label for="amtsSearch">Find an AMTS stop or route</label>
         <input id="amtsSearch" placeholder="e.g. Lal Darwaja, 66, 66/3 or Metro1"
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -713,8 +726,10 @@ details.fold .fold-title .ls-main{flex:1}
         </div>
         <p class="amts-status" id="amtsLiveStatus" role="status" aria-live="polite">Checking live AMTS buses…</p>
         <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.</p>
-        <div class="amts-results" id="amtsResults"></div>
-        <div class="amts-detail" id="amtsDetail"></div>
+        <div id="amtsOutput">
+          <div class="amts-results" id="amtsResults"></div>
+          <div class="amts-detail" id="amtsDetail"></div>
+        </div>
       </div>
       <details class="fold" id="amtsBrowseRoutes">
         <summary><span class="fold-title"><span class="ls-main">Browse routes by number
@@ -5279,11 +5294,48 @@ function amtsDepRows(groups,limit){
   }).join("");
 }
 function amtsSetStatus(text){$("amtsStatus").textContent=text}
-function openAmtsSection(scroll){
-  selectStationSection("st-amts");
-  if(scroll)$("st-amts").scrollIntoView({behavior:"smooth",block:"start"});
+/* Put the AMTS answer where the user tapped. A tap inside the answer
+   itself (a departure, a route stop, a nearby stop) keeps it in place;
+   a tap in a folded browse/hub list puts it right below that list; a
+   search puts it back in the search card. It never silently renders
+   up at the top while the user is looking at the bottom. */
+function placeAmtsOutput(anchor){
+  var out=$("amtsOutput");
+  if(anchor&&out.contains(anchor))return;
+  var fold=anchor&&anchor.closest?anchor.closest("#st-amts details.fold"):null;
+  if(fold){
+    fold.parentNode.insertBefore(out,fold.nextSibling);
+    out.classList.add("amts-inline");
+  }else{
+    $("amtsSearchCard").appendChild(out);
+    out.classList.remove("amts-inline");
+  }
+}
+function revealAmtsOutput(){
+  var out=$("amtsOutput"),r=out.getBoundingClientRect();
+  if(r.top>=8&&r.top<window.innerHeight-120)return;
+  var reduce=window.matchMedia&&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  out.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+function markAmtsSelected(anchor){
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#st-amts .amts-selected"),function(b){
+      b.classList.remove("amts-selected");b.removeAttribute("aria-current");});
+  if(anchor&&!$("amtsOutput").contains(anchor)){
+    anchor.classList.add("amts-selected");
+    anchor.setAttribute("aria-current","true");
+  }
+}
+function amtsPlaceholder(title,text){
+  $("amtsResults").innerHTML="";
+  $("amtsDetail").style.opacity="";
+  $("amtsDetail").innerHTML='<div class="card"><div class="amts-route-head">'+
+    '<span class="route-num amts-num">AMTS</span><h3>'+esc(title)+'</h3></div>'+
+    '<p class="amts-status" role="status">'+esc(text)+'</p></div>';
 }
 function renderAmtsStop(d,requestedName){
+  $("amtsDetail").style.opacity="";
   var stop=d.stop||{},name=stop.name||requestedName;
   var lat=Number(stop.lat),lon=Number(stop.lon);
   amtsCurrentStop={name:name,lat:lat,lon:lon};
@@ -5348,25 +5400,36 @@ function renderAmtsStop(d,requestedName){
     ?"Tap a route number for its variants, first/last bus and stops."
     :"Search another stop or route number.");
 }
-function loadAmtsStop(name,scroll,windowMin){
+function loadAmtsStop(name,scroll,windowMin,anchor){
   var seq=++amtsSeq;
   amtsCurrentWindow=windowMin||60;
-  openAmtsSection(scroll);
+  selectStationSection("st-amts");
+  placeAmtsOutput(anchor);markAmtsSelected(anchor);
+  var title=(anchor&&anchor.getAttribute("data-amts-stop-label"))||name;
   $("amtsSearch").value=name;
-  $("amtsResults").innerHTML="";
-  $("amtsDetail").innerHTML="";
-  amtsSetStatus("Loading AMTS departures for "+name+"…");
+  /* Switching Next hour / Rest of today keeps the current list (dimmed)
+     instead of collapsing it; a fresh tap gets a loading card exactly
+     where the departures will appear. */
+  if(windowMin&&$("amtsDetail").innerHTML)$("amtsDetail").style.opacity=".55";
+  else amtsPlaceholder(title,"Loading AMTS departures…");
+  amtsSetStatus("Loading AMTS departures for "+title+"…");
+  if(scroll)revealAmtsOutput();
   api("departures",{system:"amts",stop:name,window_min:amtsCurrentWindow,
     limit:amtsCurrentWindow>60?200:100})
   .then(function(d){
     if(seq!==amtsSeq)return;
-    if(!d||d.error||!d.stop){amtsSetStatus("No AMTS stop found for “"+name+"”.");return}
-    renderAmtsStop(d,name);
+    if(!d||d.error||!d.stop){
+      amtsPlaceholder(title,"No AMTS stop found for “"+title+"”.");
+      amtsSetStatus("No AMTS stop found for “"+title+"”.");return}
+    renderAmtsStop(d,title);
   }).catch(function(){
-    if(seq===amtsSeq)amtsSetStatus("AMTS departures are unreachable right now — try again in a moment.");
+    if(seq!==amtsSeq)return;
+    amtsPlaceholder(title,"AMTS departures are unreachable right now — try again in a moment.");
+    amtsSetStatus("AMTS departures are unreachable right now — try again in a moment.");
   });
 }
 function renderAmtsRoute(d){
+  $("amtsDetail").style.opacity="";
   var route=d.route||"",base=amtsRouteBase(route);
   var group=amtsDirectory().byBase[base];
   var html='<div class="card"><div class="amts-route-head">'+
@@ -5419,21 +5482,24 @@ function renderAmtsRoute(d){
   $("amtsDetail").innerHTML=html;
   amtsSetStatus("Tap a stop for its AMTS departures, a variant above for the other direction, or search another route.");
 }
-function loadAmtsRoute(route,scroll){
+function loadAmtsRoute(route,scroll,anchor){
   var seq=++amtsSeq;
-  openAmtsSection(scroll);
+  selectStationSection("st-amts");
+  placeAmtsOutput(anchor);markAmtsSelected(anchor);
   $("amtsSearch").value=route;
-  $("amtsResults").innerHTML="";
-  $("amtsDetail").innerHTML="";
+  amtsPlaceholder("AMTS "+route,"Loading route, first/last bus and stops…");
   amtsSetStatus("Loading AMTS route "+route+"…");
+  if(scroll)revealAmtsOutput();
   api("route",{system:"amts",route:route}).then(function(d){
     if(seq!==amtsSeq)return;
     if(d&&d.route&&d.directions){
       if(isBRTS(d.route)){
+        amtsPlaceholder("AMTS "+route,route+" is a Janmarg BRTS route, not AMTS — see the BRTS selection above.");
         amtsSetStatus(route+" is a Janmarg BRTS route, not AMTS — see the BRTS selection above.");
         return;
       }
       if(!isAmtsRoute(d.route)){
+        amtsPlaceholder("AMTS "+route,route+" is not an AMTS route in this feed.");
         amtsSetStatus(route+" is not an AMTS route in this feed.");
         return;
       }
@@ -5442,9 +5508,12 @@ function loadAmtsRoute(route,scroll){
     /* Not an exact variant: show every matching number from the
        directory, grouped — never a capped similar-list. */
     if(renderAmtsRouteMatches(route))return;
+    amtsPlaceholder("AMTS "+route,"No AMTS route “"+route+"” found. Try a stop name, or a number such as 66/3.");
     amtsSetStatus("No AMTS route “"+route+"” found. Try a stop name, or a number such as 66/3.");
   }).catch(function(){
-    if(seq===amtsSeq)amtsSetStatus("AMTS route data is unreachable right now — try again in a moment.");
+    if(seq!==amtsSeq)return;
+    amtsPlaceholder("AMTS "+route,"AMTS route data is unreachable right now — try again in a moment.");
+    amtsSetStatus("AMTS route data is unreachable right now — try again in a moment.");
   });
 }
 function amtsRouteMatches(q){
@@ -5460,6 +5529,7 @@ function renderAmtsRouteMatches(q){
   if(!matches.length)return false;
   var exact=matches.filter(function(g){
     return g.base.toLowerCase()===String(q).trim().toLowerCase();});
+  $("amtsDetail").innerHTML="";$("amtsDetail").style.opacity="";
   $("amtsResults").innerHTML='<p class="amts-status">'+
     (exact.length?"AMTS "+esc(exact[0].base)+" runs as "+exact[0].variants.length+
       " direction/variant codes — tap one for first/last bus and all stops:"
@@ -5478,7 +5548,8 @@ function amtsStopResultRows(limit){
       '</span><span class="tags"><span class="tag amts">AMTS departures</span></span></button>';
   }).join("");
 }
-function runAmtsSearch(raw,scroll){
+function runAmtsSearch(raw,scroll,anchor){
+  placeAmtsOutput(anchor||null);markAmtsSelected(null);
   var q=String(raw||"").trim();
   if(q.length<2&&!/^[0-9]$/.test(q)){
     amtsSeq++;$("amtsResults").innerHTML="";$("amtsDetail").innerHTML="";
@@ -5491,15 +5562,15 @@ function runAmtsSearch(raw,scroll){
   var dir=amtsDirectory(),isVariant=dir.order.some(function(g){
     return g.variants.some(function(v){
       return v.code.toLowerCase()===q.toLowerCase();});});
-  if(isVariant){loadAmtsRoute(q,scroll);return}
+  if(isVariant){loadAmtsRoute(q,scroll,anchor);return}
   if(/^[0-9]/.test(q)||/^(metro|feeder|ml|pf|rf)/i.test(q)){
-    openAmtsSection(scroll);$("amtsDetail").innerHTML="";
+    selectStationSection("st-amts");$("amtsDetail").innerHTML="";
     if(renderAmtsRouteMatches(q))return;
     amtsSetStatus("No AMTS route number starts with “"+q+"”. Browse routes by number below, or search a stop name.");
     $("amtsResults").innerHTML="";return;
   }
   var seq=++amtsSeq;
-  openAmtsSection(scroll);
+  selectStationSection("st-amts");
   $("amtsDetail").innerHTML="";
   amtsSetStatus("Searching AMTS stops for “"+q+"”…");
   api("stops",{system:"amts",q:q,limit:25}).then(function(d){
@@ -5560,22 +5631,25 @@ document.addEventListener("click",function(e){
   var windowBtn=e.target.closest?e.target.closest("[data-amts-window]"):null;
   if(windowBtn&&amtsCurrentStop){
     loadAmtsStop(amtsCurrentStop.name,false,
-      Number(windowBtn.getAttribute("data-amts-window")));return;
+      Number(windowBtn.getAttribute("data-amts-window")),windowBtn);return;
   }
   var routeBtn=e.target.closest?e.target.closest("[data-amts-route]"):null;
-  if(routeBtn){loadAmtsRoute(routeBtn.getAttribute("data-amts-route"),true);return}
+  if(routeBtn){loadAmtsRoute(routeBtn.getAttribute("data-amts-route"),true,routeBtn);return}
   var stopIdBtn=e.target.closest?e.target.closest("[data-amts-stop-id]"):null;
   if(stopIdBtn){
-    loadAmtsStop(stopIdBtn.getAttribute("data-amts-stop-id"),true);
+    loadAmtsStop(stopIdBtn.getAttribute("data-amts-stop-id"),true,null,stopIdBtn);
     $("amtsSearch").value=stopIdBtn.getAttribute("data-amts-stop-label")||"";
     return;
   }
   var stopBtn=e.target.closest?e.target.closest("[data-amts-stop]"):null;
-  if(stopBtn){loadAmtsStop(stopBtn.getAttribute("data-amts-stop"),true);return}
+  if(stopBtn){loadAmtsStop(stopBtn.getAttribute("data-amts-stop"),true,null,stopBtn);return}
   var queryBtn=e.target.closest?e.target.closest("[data-amts-query]"):null;
   if(queryBtn){
     var q=queryBtn.getAttribute("data-amts-query");
-    openAmtsSection(true);$("amtsSearch").value=q;runAmtsSearch(q,false);return;
+    selectStationSection("st-amts");$("amtsSearch").value=q;
+    runAmtsSearch(q,false,queryBtn);
+    $("amtsSearchCard").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
   }
   var stopMore=e.target.closest?e.target.closest("[data-amts-stop-more]"):null;
   if(stopMore){
